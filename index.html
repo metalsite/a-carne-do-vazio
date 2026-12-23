@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050506">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="data:,">
 <title>A CARNE DO VAZIO</title>
 <style>
@@ -132,6 +134,19 @@ textarea{width:100%;min-height:76px;background:#050506;color:var(--bone);border:
  #ammoBox{bottom:calc(272px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  .titleWrap{justify-content:flex-end}
 }
+#hands{position:fixed;inset:auto 0 0 0;height:190px;z-index:4;pointer-events:none;opacity:0;transition:opacity 1.2s;transform-origin:50% 100%}
+#hands svg{position:absolute;bottom:-30px;width:190px;height:190px;filter:drop-shadow(0 0 18px #000)}
+#hands .hL{left:-24px}#hands .hR{right:-24px;transform:scaleX(-1)}
+.diffRow{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}
+.diffRow span{font-family:ui-monospace,monospace;font-size:10px;letter-spacing:.3em;color:var(--dim)}
+.diffBtn{min-height:44px;padding:9px 16px;background:rgba(5,5,7,.82);border:1px solid var(--line);color:var(--dim);letter-spacing:.1em}
+.diffBtn.sel{border-color:var(--blood2);color:#fff;background:#2a0508}
+#saveInfo{margin-top:10px;font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.12em;color:rgba(216,207,184,.75)}
+#mapBox{border:1px solid var(--line);background:#070708;padding:14px;margin-top:16px}
+#mapBox svg{width:100%;height:auto;display:block}
+.endCard.locked{opacity:.45}
+.bindBtn{min-height:44px;padding:8px 16px;background:#141114;border:1px solid var(--line);color:var(--bone);font-family:ui-monospace,monospace}
+@media(max-width:640px){#hands svg{width:120px;height:120px}#hands{height:120px}}
 @media(prefers-reduced-motion:reduce){#grain{animation:none}}
 </style>
 </head>
@@ -143,6 +158,10 @@ textarea{width:100%;min-height:76px;background:#050506;color:var(--bone);border:
 <div class="fx" id="grain"></div>
 <div class="fx" id="hurt"></div>
 <div id="halluc"></div>
+<div id="hands" aria-hidden="true">
+<svg class="hL" viewBox="0 0 200 200"><path d="M30 200 L42 118 Q44 92 58 88 L60 40 Q61 26 70 27 Q78 28 78 42 L80 84 L88 30 Q90 16 99 18 Q107 20 105 36 L102 84 L112 44 Q116 32 124 36 Q131 40 126 54 L116 92 Q136 84 142 98 Q146 112 128 128 L104 146 Q96 172 98 200 Z" fill="rgba(38,26,24,.92)" stroke="rgba(120,20,28,.8)" stroke-width="2"/><path d="M62 190 Q70 140 66 96 M92 192 Q94 138 96 84 M118 180 Q112 140 118 104" stroke="rgba(160,24,36,.85)" stroke-width="3" fill="none"/></svg>
+<svg class="hR" viewBox="0 0 200 200"><path d="M30 200 L42 118 Q44 92 58 88 L60 40 Q61 26 70 27 Q78 28 78 42 L80 84 L88 30 Q90 16 99 18 Q107 20 105 36 L102 84 L112 44 Q116 32 124 36 Q131 40 126 54 L116 92 Q136 84 142 98 Q146 112 128 128 L104 146 Q96 172 98 200 Z" fill="rgba(38,26,24,.92)" stroke="rgba(120,20,28,.8)" stroke-width="2"/><path d="M62 190 Q70 140 66 96 M92 192 Q94 138 96 84 M118 180 Q112 140 118 104" stroke="rgba(160,24,36,.85)" stroke-width="3" fill="none"/></svg>
+</div>
 
 <div id="hud">
   <div id="compass">N · PROFUNDIDADE −412 M</div>
@@ -185,18 +204,25 @@ textarea{width:100%;min-height:76px;background:#050506;color:var(--bone);border:
     <div class="menu">
       <button class="menuBtn primary" id="btnStart">▶ &nbsp;DESPERTAR</button>
       <button class="menuBtn" id="btnContinue" style="display:none">CONTINUAR DO CHECKPOINT</button>
-      <button class="menuBtn" id="btnCodex">ARQUIVO DAS CRIATURAS · 12</button>
+      <button class="menuBtn" id="btnCodex">ARQUIVO DAS CRIATURAS · 13</button>
       <button class="menuBtn" id="btnHow">COMO SOBREVIVER</button>
       <button class="menuBtn" id="btnSettings">CONFIGURAÇÕES</button>
       <button class="menuBtn" id="btnLoadCode">CÓDIGO DE PROGRESSO</button>
+      <button class="menuBtn" id="btnGallery">GALERIA DE FINAIS</button>
     </div>
+    <div class="diffRow"><span>DIFICULDADE</span>
+      <button class="diffBtn" data-diff="testemunha">TESTEMUNHA</button>
+      <button class="diffBtn" data-diff="sobrevivente">SOBREVIVENTE</button>
+      <button class="diffBtn" data-diff="carne">CARNE</button>
+    </div>
+    <div id="saveInfo"></div>
     <div class="warn">HORROR ADULTO · TERROR CÓSMICO, PSICOLÓGICO E CORPORAL · FONES RECOMENDADOS<br>CONTÉM IMAGENS PERTURBADORAS, LUZES PISCANTES (REDUZÍVEIS) E SONS DE VOZES QUE NÃO ESTÃO LÁ.</div>
   </div>
 </section>
 
 <section class="screen panelScreen" id="codexScreen">
   <div class="closeRow"><div class="kicker">ARQUIVO VAZIO-9 · ACESSO RESTRITO</div><button class="menuBtn" data-close="codexScreen">VOLTAR</button></div>
-  <h2>As doze <em>formas</em></h2>
+  <h2>As treze <em>formas</em></h2>
   <p class="sub">Registros compilados pelos pesquisadores — e corrigidos, à mão, por quem sobreviveu tempo suficiente para discordar deles. Nem tudo aqui é verdade. Parte foi escrita pela própria instalação.</p>
   <div class="grid" id="codexGrid"></div>
 </section>
@@ -207,11 +233,18 @@ textarea{width:100%;min-height:76px;background:#050506;color:var(--bone);border:
   <div class="grid" id="howGrid"></div>
 </section>
 
+<section class="screen panelScreen" id="galleryScreen">
+  <div class="closeRow"><div class="kicker">O QUE JÁ FOI PERCEBIDO</div><button class="menuBtn" data-close="galleryScreen">VOLTAR</button></div>
+  <h2>Galeria de <em>finais</em></h2>
+  <p class="sub">Cinco maneiras de sair da Vazio-9 — ou de não sair. Os finais alcançados ficam registrados neste aparelho. Terminar o jogo libera o Novo Jogo+: você desperta de novo, mais infectado, mais bem equipado, e a instalação lembra de você.</p>
+  <div class="grid" id="galleryGrid"></div>
+</section>
+
 <section class="screen panelScreen" id="docsScreen">
   <div class="closeRow"><div class="kicker">REGISTROS RECUPERADOS</div><button class="menuBtn" data-close="docsScreen">VOLTAR</button></div>
   <h2>Documentos <em id="docCount"></em></h2>
   <p class="sub">A história não será contada a você. Ela terá de ser montada — e algumas peças descrevem coisas que ainda não aconteceram.</p>
-  <div class="grid" id="docsGrid"></div>
+  <div id="mapBox"></div><div class="grid" id="docsGrid"></div>
 </section>
 
 <div class="modal" id="modal"><div class="modalBox" id="modalBox"></div></div>
@@ -224,6 +257,7 @@ textarea{width:100%;min-height:76px;background:#050506;color:var(--bone);border:
     <div class="statsLine" id="endStats"></div>
     <div class="menu">
       <button class="menuBtn primary" id="btnAgain">DESPERTAR DE NOVO</button>
+      <button class="menuBtn" id="btnNgPlus">NOVO JOGO+</button>
       <button class="menuBtn" id="btnEndCodex">ARQUIVO DAS CRIATURAS</button>
       <button class="menuBtn" id="btnEndTitle">TELA INICIAL</button>
     </div>
@@ -401,19 +435,42 @@ var HOW=[
 ['CORPO · MENTE · INFECÇÃO','Ferimentos afetam o corpo. Olhar para o que não deveria existir afeta a mente — alucinações, vozes, corredores errados. A infecção avança com o tempo e com o contato: muda sua percepção, sua velocidade… e o seu final.'],
 ['RECURSOS','Kit médico cura o corpo. Sedativo restaura a mente. Soro contém a infecção. Use pelo inventário (I ou ▦). Nada aqui é abundante.'],
 ['SOBREVIVER','Observe antes de correr. Agache para passar. Encare quem precisa ser encarado. Quebre o contato visual com quem observa. O silêncio, às vezes, é o aviso.'],
-['CHECKPOINTS E CÓDIGO','O progresso é salvo automaticamente em checkpoints dentro da sessão. Para guardar entre sessões, copie o Código de Progresso no menu de pausa e cole-o na tela inicial.']
+['SALVAMENTO','O jogo salva automaticamente neste aparelho a cada objetivo, item, documento e escolha — o botão Continuar lê esse salvamento. Como salvamentos de navegador podem ser apagados, o Código de Progresso (pausa ou tela inicial) serve como backup para outro aparelho.'],
+['DIFICULDADE','Testemunha (história), Sobrevivente (pretendida) e Carne (brutal) afetam dano, detecção, sanidade, infecção e quantidade de recursos. Pode ser trocada na tela inicial ou nas configurações.'],
+['OFFLINE / PWA','O manifesto está preparado em assets/manifest.webmanifest. Para funcionar 100% offline ao exportar (ex.: GitHub Pages), o service worker preparado em data:application/javascript;base64,LyogQSBDQVJORSBETyBWQVpJTyDigJQgc2VydmljZSB3b3JrZXIgcHJlcGFyYWRvIHBhcmEgZXhwb3J0YcOnw6NvLgogICBJTVBPUlRBTlRFOiBwYXJhIGNvbnRyb2xhciBhIHDDoWdpbmEsIGVzdGUgYXJxdWl2byBwcmVjaXNhIHNlciBwdWJsaWNhZG8KICAgbmEgUkFJWiBkbyBzaXRlLCBhbyBsYWRvIGRvIGluZGV4Lmh0bWwgKGV4LjogR2l0SHViIFBhZ2VzKSwgZSByZWdpc3RyYWRvCiAgIGNvbSBuYXZpZ2F0b3Iuc2VydmljZVdvcmtlci5yZWdpc3Rlcignc3cuanMnKS4gRGVudHJvIGRlIGFzc2V0cy8gbwogICBlc2NvcG8gZmljYSBsaW1pdGFkbyDDoCBwYXN0YSBlIGVsZSBuw6NvIGNvbnRyb2xhIG8gam9nbyDigJQgcG9yIGlzc28gbwogICBpbmRleC5odG1sIG7Do28gbyByZWdpc3RyYSBuZXN0YSB2ZXJzw6NvLiBBbyBtb3ZlciBwYXJhIGEgcmFpeiwgYWp1c3RlCiAgIG9zIGNhbWluaG9zIGFiYWl4byByZW1vdmVuZG8gbyBwcmVmaXhvIC4uLyBxdWFuZG8gbmVjZXNzw6FyaW8uICovCnZhciBDQUNIRSA9ICdhLWNhcm5lLWRvLXZhemlvLXYyJzsKdmFyIEFTU0VUUyA9IFsKICAnLi8nLAogICcuL2luZGV4Lmh0bWwnLAogICcuL2Fzc2V0cy90aHJlZS5taW4uanMnLAogICcuL2Fzc2V0cy90aXR1bG8ud2VicCcsCiAgJy4vYXNzZXRzL251Y2xlby53ZWJwJywKICAnLi9hc3NldHMvbWFuaWZlc3Qud2VibWFuaWZlc3QnCl07CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignaW5zdGFsbCcsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsgcmV0dXJuIGMuYWRkQWxsKEFTU0VUUyk7IH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KSk7Cn0pOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2FjdGl2YXRlJywgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbChjYWNoZXMua2V5cygpLnRoZW4oZnVuY3Rpb24gKGtleXMpIHsKICAgIHJldHVybiBQcm9taXNlLmFsbChrZXlzLmZpbHRlcihmdW5jdGlvbiAoaykgeyByZXR1cm4gayAhPT0gQ0FDSEU7IH0pLm1hcChmdW5jdGlvbiAoaykgeyByZXR1cm4gY2FjaGVzLmRlbGV0ZShrKTsgfSkpOwogIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignZmV0Y2gnLCBmdW5jdGlvbiAoZSkgewogIGlmIChlLnJlcXVlc3QubWV0aG9kICE9PSAnR0VUJykgcmV0dXJuOwogIGUucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMubWF0Y2goZS5yZXF1ZXN0KS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgdmFyIG5ldCA9IGZldGNoKGUucmVxdWVzdCkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIHsKICAgICAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgeyBjLnB1dChlLnJlcXVlc3QsIGNvcHkpOyB9KTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlczsKICAgICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gaGl0OyB9KTsKICAgICAgcmV0dXJuIGhpdCB8fCBuZXQ7CiAgICB9KQogICk7Cn0pOwo= precisa ser publicado na raiz do site, ao lado do index.html — por limitação de escopo, ele não controla a página a partir da pasta assets.']
 ];
 
 /* ============ ESTADO ============ */
 var $=function(id){return document.getElementById(id)};
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function dist2(ax,az,bx,bz){var dx=ax-bx,dz=az-bz;return dx*dx+dz*dz}
-var settings={sens:1,vol:.8,quality:'auto',reduceFlash:false,subs:true};
+var settings={sens:1,vol:.85,volMusic:.8,volFx:.9,volVoice:.9,quality:'auto',reduceFlash:false,reduceShake:false,subs:true,diff:'sobrevivente',
+ bindings:{interact:'KeyE',light:'KeyF',crouch:'KeyC',inventory:'KeyI'}};
+var DIFFS={
+ testemunha:{label:'Testemunha',dmg:.55,sight:.75,hear:.7,san:.6,inf:.6,res:1.5,speed:.92,desc:'Para conhecer a história. Dano, detecção e infecção reduzidos; mais recursos.'},
+ sobrevivente:{label:'Sobrevivente',dmg:1,sight:1,hear:1,san:1,inf:1,res:1,speed:1,desc:'A experiência pretendida. Recursos escassos, observação acima de tiroteio.'},
+ carne:{label:'Carne',dmg:1.45,sight:1.25,hear:1.3,san:1.4,inf:1.45,res:.6,speed:1.12,desc:'A instalação percebe você mais rápido. Poucos recursos. Boa sorte.'}};
+function diff(){return DIFFS[S&&S.difficulty]||DIFFS[settings.diff]||DIFFS.sobrevivente}
+var SAVE_KEY='carne-do-vazio-save-v2',SET_KEY='carne-do-vazio-settings-v2',META_KEY='carne-do-vazio-meta-v2';
+var meta={endings:{},deaths:0,ngPlus:0};
+function lsGet(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+function loadPersisted(){
+ var st=lsGet(SET_KEY);
+ if(st&&typeof st==='object'){for(var k in settings){if(st[k]!==undefined)settings[k]=st[k]}
+  if(st.bindings)for(var b in settings.bindings)if(st.bindings[b])settings.bindings[b]=st.bindings[b];
+  if(!DIFFS[settings.diff])settings.diff='sobrevivente';}
+ var m=lsGet(META_KEY);if(m&&typeof m==='object'){meta.endings=m.endings||{};meta.deaths=m.deaths|0;meta.ngPlus=m.ngPlus|0}
+}
+function saveSettings(){lsSet(SET_KEY,settings)}
+function saveMeta(){lsSet(META_KEY,meta)}
+loadPersisted();
 var S=null;
 function freshState(){return{
  stage:0,hp:100,san:100,inf:7,battery:100,ammo:0,hasGun:false,hasLight:false,lightOn:false,
  inv:{medkit:1,sedativo:0,soro:0,bateria:1},items:{},docs:[],fragments:0,anchors:0,cores:0,
- choices:{},flags:{},seen:{},kills:0,time:0,checkpoint:null,dead:false,ended:false
+ choices:{},flags:{},seen:{},kills:0,time:0,checkpoint:null,dead:false,ended:false,difficulty:settings.diff,deaths:0,secrets:0,ngPlus:0
 }}
 S=freshState();
 var playing=false,paused=false,modalOpen=false,titleMode=true;
@@ -442,14 +499,17 @@ var ZONES=[
 {x1:2,z1:11,x2:8,z2:16,name:'O NÚCLEO',depth:'−452 M'}
 ];
 /* ============ ÁUDIO (WebAudio, tudo sintetizado) ============ */
-var AC=null,master=null,droneNodes=null,muted=false;
+var AC=null,master=null,musicGain=null,fxGain=null,voiceGain=null,droneNodes=null,muted=false,_sfxBus='fx',_sfxVol=1,_capT=0;
 function initAudio(){
  if(AC){if(AC.state==='suspended')AC.resume();return}
  try{
   AC=new (window.AudioContext||window.webkitAudioContext)();
   master=AC.createGain();master.gain.value=muted?0:settings.vol;master.connect(AC.destination);
+  musicGain=AC.createGain();musicGain.gain.value=settings.volMusic;musicGain.connect(master);
+  fxGain=AC.createGain();fxGain.gain.value=settings.volFx;fxGain.connect(master);
+  voiceGain=AC.createGain();voiceGain.gain.value=settings.volVoice;voiceGain.connect(master);
   // drone grave + dissonância
-  var g=AC.createGain();g.gain.value=.05;g.connect(master);
+  var g=AC.createGain();g.gain.value=.05;g.connect(musicGain);
   [41,41.7,82.4,123.5].forEach(function(f,i){var o=AC.createOscillator();o.type=i<2?'sine':'triangle';o.frequency.value=f;var og=AC.createGain();og.gain.value=i<2?.5:.12;o.connect(og);og.connect(g);o.start()});
   var lfo=AC.createOscillator();lfo.frequency.value=.07;var lg=AC.createGain();lg.gain.value=.025;lfo.connect(lg);lg.connect(g.gain);lfo.start();
   droneNodes=g;
@@ -457,23 +517,34 @@ function initAudio(){
 }
 function noiseBuffer(){var b=AC.createBuffer(1,AC.sampleRate*1.2,AC.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
 var NB=null;
+function busNode(){return _sfxBus==='voice'?voiceGain:_sfxBus==='music'?musicGain:fxGain}
 function playNoise(dur,freq,type,vol,pan){
- if(!AC)return;NB=NB||noiseBuffer();
+ if(!AC)return;NB=NB||noiseBuffer();vol=(vol||.2)*_sfxVol;
  var src=AC.createBufferSource();src.buffer=NB;src.loop=true;
  var f=AC.createBiquadFilter();f.type=type||'bandpass';f.frequency.value=freq||800;f.Q.value=1.2;
  var g=AC.createGain();g.gain.setValueAtTime(vol||.2,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+dur);
  var out=g;
  if(AC.createStereoPanner&&pan!==undefined){var p=AC.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);out=p}
- src.connect(f);f.connect(g);out.connect(master);src.start();src.stop(AC.currentTime+dur+.05);
+ src.connect(f);f.connect(g);out.connect(busNode());src.start();src.stop(AC.currentTime+dur+.05);
 }
 function playTone(freq,dur,type,vol,slide,pan){
- if(!AC)return;var o=AC.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(freq,AC.currentTime);
+ if(!AC)return;vol=(vol||.15)*_sfxVol;var o=AC.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(freq,AC.currentTime);
  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,slide),AC.currentTime+dur);
  var g=AC.createGain();g.gain.setValueAtTime(vol||.15,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+dur);
  var out=g;if(AC.createStereoPanner&&pan!==undefined){var p=AC.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);out=p}
- o.connect(g);out.connect(master);o.start();o.stop(AC.currentTime+dur+.05);
+ o.connect(g);out.connect(busNode());o.start();o.stop(AC.currentTime+dur+.05);
 }
-function sfx(name,pan){
+var SFX_CAPS={whisper:'sussurros incompreensíveis',scream:'um grito que não é humano',growl:'um som grave, de origem desconhecida',bone:'estalos de ossos',sing:'um canto vindo dos canos',heart:'um batimento que se sente nos dentes',sting:'o ar muda de pressão',door:'uma porta pesada se move',locked:'um mecanismo travado',shot:'disparo da pistola de pregos',hit:'tecido se rompendo',breath:'respiração irregular, muito perto',alarm:'um alarme distante',anchor:'as âncoras cantam ausência',core:'um núcleo se rompe'};
+function sfx(name,pan,dist){
+ _sfxBus=(name==='whisper'||name==='scream'||name==='sing'||name==='growl'||name==='breath')?'voice':'fx';
+ _sfxVol=dist!==undefined?clamp(1.7/(1+dist*.14),.12,1):1;
+ if(settings.subs&&SFX_CAPS[name]&&typeof subtitle==='function'){
+   var now=performance.now();
+   if(now-_capT>2600){_capT=now;
+     var dir=pan===undefined?'':(pan<-.35?' — à esquerda':pan>.35?' — à direita':' — à frente');
+     var far=dist===undefined?'':(dist>13?', longe':dist>6?', perto':', muito perto');
+     subtitle('['+SFX_CAPS[name]+dir+far+']',3000);}
+ }
  if(!AC)return;
  if(name==='pickup'){playTone(520,.18,'sine',.12,780,pan)}
  else if(name==='door'){playNoise(.9,180,'lowpass',.35,pan);playTone(58,.9,'sawtooth',.06,44,pan)}
@@ -493,14 +564,21 @@ function sfx(name,pan){
  else if(name==='anchor'){playTone(98,2.2,'sine',.3,98,pan);playTone(147,2.2,'sine',.18,147,pan);playNoise(1.6,400,'lowpass',.12,pan)}
  else if(name==='core'){playNoise(.7,500,'bandpass',.4,pan);playTone(90,.8,'sine',.4,30,pan)}
  else if(name==='ui'){playTone(340,.1,'sine',.07,300,pan)}
+ else if(name==='breath'){playNoise(.7,700,'bandpass',.10,pan);setTimeout(function(){playNoise(.5,520,'bandpass',.07,pan)},650)}
  else if(name==='sting'){playTone(1174,1.4,'sawtooth',.07,1160,pan);playTone(1108,1.4,'sawtooth',.07,1100,pan);playTone(55,1.6,'sine',.35,36,pan)}
+}
+function duckDrone(ms){
+ if(!AC||!droneNodes)return;
+ var g=droneNodes.gain,now=AC.currentTime;
+ g.cancelScheduledValues(now);g.setTargetAtTime(.002,now,.25);
+ setTimeout(function(){if(droneNodes)g.setTargetAtTime(.05,AC.currentTime,.8)},ms||4000);
 }
 function panFor(x,z){var dx=x-player.x,dz=z-player.z;var ang=Math.atan2(dx,dz);var rel=ang-player.yaw;return Math.sin(rel)}
 /* ============ THREE: CENA ============ */
 var renderer,scene,camera,flash,flashTarget,clock;
 var GW=38,GH=30,CELL=2;
 var grid=[]; // 1=parede
-var doors=[],interactables=[],pickups=[],creatures=[],propsCollide=[],animated=[],lightsFlicker=[],hazards=[];
+var doors=[],interactables=[],pickups=[],creatures=[],propsCollide=[],animated=[],lightsFlicker=[],hazards=[],coreMeshes=[];
 var wallMeshes=[];
 function cellToWorld(cx,cz){return{x:(cx-GW/2+.5)*CELL,z:(cz-GH/2+.5)*CELL}}
 function worldToCell(x,z){return{x:Math.floor(x/CELL+GW/2),z:Math.floor(z/CELL+GH/2)}}
@@ -574,6 +652,9 @@ function initThree(){
  flash=new THREE.SpotLight(0xfff2d8,0,30,.62,.45,1.2);
  flash.castShadow=true;flash.shadow.mapSize.set(512,512);flash.shadow.bias=-.002;
  scene.add(flash);flashTarget=new THREE.Object3D();scene.add(flashTarget);flash.target=flashTarget;
+ window.__flashCone=new THREE.Mesh(new THREE.ConeGeometry(1.7,6.5,20,1,true),
+  new THREE.MeshBasicMaterial({color:0xffe9b0,transparent:true,opacity:.05,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+ window.__flashCone.visible=false;scene.add(window.__flashCone);
  buildGrid();buildWorld();buildProps();buildCreatures();buildInteractables();
  addEventListener('resize',function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 }
@@ -603,6 +684,7 @@ function buildWorld(){
   var w=cellToWorld(cx,cz);
   var m=new THREE.Mesh(wallGeo,wallMatFor(cx,cz));
   m.position.set(w.x,1.8,w.z);m.castShadow=false;m.receiveShadow=true;scene.add(m);wallMeshes.push(m);
+  if(m.material===MATS.flesh&&(cx+cz)%3===0)animated.push({obj:m,kind:'wallPulse',ph:(cx*1.7+cz*2.3)%7});
   // protuberâncias orgânicas em paredes de carne
   if(m.material===MATS.flesh&&Math.random()<.4){
    var b=new THREE.Mesh(new THREE.SphereGeometry(.28+Math.random()*.5,10,8),MATS.fleshWet);
@@ -624,7 +706,10 @@ function buildWorld(){
   var pt=new THREE.PointLight(L[2],L[3]*30,15,1.7);pt.position.set(w.x,3.2,w.z);scene.add(pt);
   var fix=new THREE.Mesh(new THREE.BoxGeometry(1.4,.08,.4),new THREE.MeshStandardMaterial({color:0x111111,emissive:L[2],emissiveIntensity:1.6}));
   fix.position.set(w.x,3.55,w.z);scene.add(fix);
-  lightsFlicker.push({light:pt,fix:fix,base:L[3]*30,seed:Math.random()*100});
+  var cone=new THREE.Mesh(new THREE.ConeGeometry(1.9,3.3,20,1,true),
+   new THREE.MeshBasicMaterial({color:L[2],transparent:true,opacity:.045,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  cone.position.set(w.x,1.9,w.z);scene.add(cone);
+  lightsFlicker.push({light:pt,fix:fix,cone:cone,base:L[3]*30,seed:Math.random()*100});
  });
  // poeira / esporos
  var N=350,pos=new Float32Array(N*3);
@@ -950,7 +1035,7 @@ function spawnCreature(type,cx,cz,opts){
   dmg:d.dmg,inf:d.inf,sight:d.sight,hear:d.hear,aggro:d.aggro,sanDrain:d.sanDrain||0,sound:d.sound,
   boss:!!d.boss,state:opts.state||'idle',active:!opts.hidden,home:{x:w.x,z:w.z},path:[],pathT:0,
   attackCd:0,stun:0,soundT:2+Math.random()*5,seen:false,phase:Math.random()*7,dead:false,
-  patrol:opts.patrol||null,patrolI:0,teleportT:8};
+  patrol:opts.patrol||null,patrolI:0,teleportT:8,tag:opts.tag||null};
  creatures.push(c);return c;
 }
 function buildCreatures(){
@@ -960,7 +1045,7 @@ function buildCreatures(){
  spawnCreature('dobrado',29,11,{hidden:true});
  spawnCreature('cirurgiao',27,15,{hidden:true});
  spawnCreature('boca',24,20,{});
- var boca=creatures[creatures.length-1];boca.mesh.rotation.y=0;boca.mesh.position.z-=1.2;boca.z-=1.2;boca.mesh.position.y=0;
+ var boca=creatures[creatures.length-1];boca.mesh.rotation.y=0;boca.mesh.position.z-=1.2;boca.z-=1.2;boca.home.z=boca.z;boca.mesh.position.y=0;
  spawnCreature('cantor',30,25,{hidden:true});
  spawnCreature('cartografo',25,23,{hidden:true});
  spawnCreature('mae',13,22,{hidden:true});
@@ -968,14 +1053,19 @@ function buildCreatures(){
  spawnCreature('presenca',5,12,{hidden:true});
  spawnCreature('gemeo',4,14,{hidden:true});
  spawnCreature('rastejante',16,3,{hidden:true});
+ spawnCreature('rastejante',19,16,{hidden:true,tag:'paciente'});
 }
-function creatureByType(t){for(var i=0;i<creatures.length;i++)if(creatures[i].type===t)return creatures[i];return null}
+function creatureByType(t){for(var i=0;i<creatures.length;i++)if(creatures[i].type===t&&!creatures[i].tag)return creatures[i];return null}
+function creatureByTag(tag){for(var i=0;i<creatures.length;i++)if(creatures[i].tag===tag)return creatures[i];return null}
+function activateByTag(tag,msg){var c=creatureByTag(tag);if(!c||c.active||c.dead)return c;
+ c.active=true;c.mesh.visible=true;c.state='hunt';if(msg)subtitle(msg,4500);sfx(c.sound,panFor(c.x,c.z));return c}
+function delayGame(fn,ms){setTimeout(function(){if(paused||modalOpen){delayGame(fn,700);return}fn()},ms)}
 function activateCreature(t,msg){
- var c=creatureByType(t);if(!c||c.active)return c;
+ var c=creatureByType(t);if(!c||c.active||c.dead)return c;
  c.active=true;c.mesh.visible=true;c.state='hunt';
  if(!S.seen[t]){S.seen[t]=true;toast('Nova forma registrada no arquivo: '+creatureName(t));}
  if(msg)subtitle(msg,4200);
- sfx(c.sound,panFor(c.x,c.z));
+ sfx(c.sound,panFor(c.x,c.z),Math.sqrt(dist2(player.x,player.z,c.x,c.z)));
  return c;
 }
 function creatureName(t){for(var i=0;i<CREATURES.length;i++)if(CREATURES[i].id===t)return CREATURES[i].name;return t}
@@ -1026,7 +1116,7 @@ function facingDot(x,z){
 function addInteract(cx,cz,label,fn,opts){
  opts=opts||{};var w=cellToWorld(cx,cz);
  var it={x:w.x+(opts.dx||0),z:w.z+(opts.dz||0),label:label,fn:fn,radius:opts.radius||2.6,
-  cond:opts.cond||function(){return true},once:!!opts.once,done:false,marker:null};
+  cond:opts.cond||function(){return true},once:!!opts.once,done:false,marker:null,tag:opts.tag||null};
  if(opts.marker!==false){
   var mk=sph(.055,new THREE.MeshStandardMaterial({color:0x111111,emissive:0xc81e2e,emissiveIntensity:1.6}),it.x,1.25,it.z);
   mk.castShadow=false;it.marker=mk;animated.push({obj:mk,kind:'float',base:1.25,ph:Math.random()*7});
@@ -1072,14 +1162,14 @@ function buildInteractables(){
  addDoc(6,4,'d1',{y:1.0});
  addPickup(3,6,'bateria','Bateria',1);
  addInteract(7,5,'Examinar o espelho quebrado',function(){
-   S.san=clamp(S.san-4,0,100);sfx('whisper');
+   S.flags.espelho=true;S.san=clamp(S.san-4,0,100);sfx('whisper');
    showModal('<div class="meta">ESPELHO</div><h2>Você, com atraso</h2><div class="body">O reflexo está certo em tudo — exceto no tempo.\n\nEle pisca depois de você. Respira depois de você. E, quando você se afasta, ele fica mais um instante olhando para a porta, como quem decide se vai seguir.</div><button class="choiceBtn" onclick="closeModal()">Afastar-se</button>');
  });
  // --- Enfermaria
  addInteract(15,2,'Pegar o cartão azul',function(){
    S.items.cartao=true;setStage(3);sfx('pickup');
    toast('Cartão azul recuperado. Algo se mexeu no teto da enfermaria.');
-   setTimeout(function(){activateCreature('rastejante','[estalos de articulação, um a um, no teto]')},1400);
+   delayGame(function(){activateCreature('rastejante','[estalos de articulação, um a um, no teto]')},1400);
  },{once:true,cond:function(){return !S.items.cartao}});
  addDoc(17,2,'d6');
  addDoc(13,7,'d5');
@@ -1094,7 +1184,7 @@ function buildInteractables(){
  addInteract(18,2,'Abrir o armário de medicamentos',function(){
    S.fragments++;sfx('sting');toast('Fragmento do nome ('+S.fragments+'/3). Uma sílaba que sua boca já conhecia.');
    subtitle('[sussurro] …primeira sílaba…',3000);
- },{once:true,label2:'fragmento'});
+ },{once:true,tag:'frag1'});
  // --- Porta do laboratório (interação nas portas)
  doors.forEach(function(door){
   interactables.push({x:door.x,z:door.z,label:door.label,radius:3.0,done:false,once:false,marker:null,
@@ -1102,7 +1192,7 @@ function buildInteractables(){
    fn:function(){
      if(door.canOpen()){openDoor(door);
        if(door.id==='lab'&&S.stage===3){setStage(4);activateCreature('testemunha','[um zumbido grave muda de tom]');activateCreature('larva');}
-       if(door.id==='cirurgia'&&S.stage===5){setStage(6);activateCreature('dobrado');setTimeout(function(){activateCreature('cirurgiao','[metal cirúrgico tilintando dentro de um corpo] “Vamos corrigir você.”')},6000);}
+       if(door.id==='cirurgia'&&S.stage===5){setStage(6);activateCreature('dobrado');delayGame(function(){activateCreature('cirurgiao','[metal cirúrgico tilintando dentro de um corpo] “Vamos corrigir você.”')},6000);}
        if(door.id==='tuneis'&&S.stage===6){setStage(7);activateCreature('cantor','[um canto grave vindo dos canos]');activateCreature('cartografo');}
        if(door.id==='contencao'&&S.stage===7){setStage(8);activateCreature('mae','[uma cantiga de ninar sussurrada]');activateCreature('colosso','[um batimento que se sente nos dentes]');}
        if(door.id==='nucleo'&&S.stage>=8){setStage(10);activateCreature('presenca');activateCreature('gemeo');sfx('sting');hallucinate('ELE ESTÁ PERCEBENDO VOCÊ');}
@@ -1141,7 +1231,7 @@ function buildInteractables(){
  });
  addInteract(33,12,'Nicho atrás da membrana',function(){
    S.fragments++;sfx('sting');toast('Fragmento do nome ('+S.fragments+'/3). A segunda sílaba dói nos dentes.');
- },{once:true,radius:3});
+ },{once:true,radius:3,tag:'frag2'});
  // --- Manutenção / túneis
  addDoc(22,26,'d8');addDoc(31,20,'d12');
  addPickup(22,20,'sedativo','Sedativo',1);
@@ -1154,21 +1244,21 @@ function buildInteractables(){
   var glow=sph(.3,new THREE.MeshStandardMaterial({color:0x220000,emissive:0xc81e2e,emissiveIntensity:1.6}),p.x,1.3,p.z);
   animated.push({obj:core,kind:'pulse',base:1,ph:idx*2});animated.push({obj:glow,kind:'pulse',base:1,ph:idx*2+1});
   for(var vn=0;vn<5;vn++)vein(p.x,1.3,p.z,p.x+(Math.random()-.5)*4,.2,p.z+(Math.random()-.5)*4);
-  addCollide(p.x,p.z,.8);
+  addCollide(p.x,p.z,.8);coreMeshes.push({core:core,glow:glow});
   addInteract(nc[0],nc[1],'Cortar o núcleo pulsante',function(){
     if(!S.items.bisturi){toast('O tecido é duro demais para as mãos. Precisa de uma lâmina.');return}
-    core.visible=false;glow.visible=false;S.cores++;sfx('core');
+    core.visible=false;glow.visible=false;S.cores++;S.flags['coreDone'+idx]=true;sfx('core');
     S.inf=clamp(S.inf+4,0,100);
     toast('Núcleo destruído ('+S.cores+'/3). A instalação inteira estremece.');
     hallucinate('ELA SENTIU ISSO');
     if(S.cores>=3){toast('A porta de contenção perdeu a pressão. Ela pode ser aberta.');
       var cart=creatureByType('cartografo');if(cart){cart.active=false;cart.mesh.visible=false}
       subtitle('[o mapa se desfaz — os corredores voltam a ser corredores]',4000);}
-  },{once:true,radius:2.8});
+  },{once:true,radius:2.8,tag:'core'+idx});
  });
  addInteract(31,26,'Caixa de ferramentas lacrada',function(){
    S.fragments++;sfx('sting');toast('Fragmento do nome ('+S.fragments+'/3). Agora sua boca sabe dizer o que não deveria.');
- },{once:true});
+ },{once:true,tag:'frag3'});
  // --- Contenção: âncoras
  [[9,21],[15,21],[12,25]].forEach(function(a,idx){
   addInteract(a[0],a[1],'Ativar a âncora de contenção',function(){
@@ -1182,7 +1272,7 @@ function buildInteractables(){
       toast('O olho se fecha. Do tecido adormecido, algo se solta: a chave do núcleo.');
       subtitle('[o batimento desacelera… e para de acompanhar o seu]',4500);
     }
-  },{once:true,radius:2.8});
+  },{once:true,radius:2.8,tag:'anchor'+idx});
  });
  addDoc(8,26,'d9');
  addPickup(16,26,'soro','Soro de contenção',1);
@@ -1205,15 +1295,17 @@ window.linaDecide=function(open){
  S.flags.linaDone=true;closeModal();
  if(open){
   S.choices.lina='libertou';S.ammo+=6;S.inv.sedativo++;
+  if(window.__linaMesh)window.__linaMesh.visible=false;
   toast('Lina sai cambaleando e lhe entrega pregos e um sedativo. “Não agradece. Corre.”');
   subtitle('Lina: “Se eu começar a chamar você de dentro das paredes… não responde.”',5000);
-  setTimeout(function(){activateCreature('coletora','[uma voz de enfermeira, ao longe, chamando um nome]')},9000);
+  delayGame(function(){activateCreature('coletora','[uma voz de enfermeira, ao longe, chamando um nome]')},9000);
  }else{
   S.choices.lina='deixou';S.san=clamp(S.san-8,0,100);
+  var col=creatureByType('coletora');if(col){col.hp+=2;col.maxHp+=2;col.speed+=.28;col.dmg+=4}
   toast('Você recua. Atrás do vidro, ela sorri — com dentes demais — ou é a luz.');
-  setTimeout(function(){activateCreature('coletora','[vidro quebrando, muito longe] “Você não abriu. Então eu abri.”')},7000);
+  delayGame(function(){activateCreature('coletora','[vidro quebrando, muito longe] “Você não abriu. Então eu abri.”')},7000);
  }
- updateHUD();
+ updateHUD();saveCheckpoint();
 };
 function keypadPuzzle(){
  if(S.items.fusivel){toast('O compartimento está vazio. O terminal, porém, continua digitando sozinho.');return}
@@ -1259,7 +1351,7 @@ function extraInteractables(){
   cyl(.06,.08,.42,MATS.skin,0,1.85,0,g);sph(.2,MATS.skin,0,2.2,0,g);
   sph(.045,MATS.eyeDark,-.07,2.24,.17,g);sph(.045,MATS.eyeDark,.07,2.24,.17,g);
   limb(-.3,1.5,0,-.45,.8,.15,.065,MATS.skin,g);limb(.3,1.5,0,.55,1.25,.45,.065,MATS.skin,g);
-  animated.push({obj:g,kind:'sway',ph:1});})();
+  animated.push({obj:g,kind:'sway',ph:1});window.__linaMesh=g;})();
 
  addInteract(30,11,'Pegar a chave óssea do suporte',function(){
    S.items.chaveOssea=true;sfx('pickup');
@@ -1271,6 +1363,34 @@ function extraInteractables(){
    '<button class="choiceBtn" '+(S.inv.soro>0?'':'disabled')+' onclick="soroDecide(true)">Dar o soro<small>'+(S.inv.soro>0?'Ele revela um esconderijo de munição.':'Você não tem soro.')+'</small></button>'+
    '<button class="choiceBtn" onclick="soroDecide(false)">Guardar o soro<small>Ele sorri. “Então somos dois esperando virar outra coisa.”</small></button>');
  },{radius:3});
+ // --- Consequências jogáveis: Lina libertada ajuda no laboratório
+ addInteract(18,17,'Lina, entre os tanques',function(){
+   showModal('<div class="meta">LABORATÓRIO</div><h2>“Você demorou.”</h2><div class="body">Lina está sentada no chão, de costas para um tanque vazio. O pescoço dela parece normal agora. Talvez sempre tenha sido.\n\n“Peguei isso da enfermaria antes de ela aprender meu rosto.” Ela entrega um soro e um kit médico. “E escuta: os fragmentos do nome estão onde se cura, onde se corta e onde se conserta. Se juntar os três… não escuta a resposta.”</div><button class="choiceBtn" onclick="closeModal()">“Obrigado, Lina.”</button>');
+   S.inv.soro++;S.inv.medkit++;S.flags.linaLab=true;updateHUD();saveCheckpoint();
+ },{once:true,cond:function(){return S.choices.lina==='libertou'&&!S.flags.linaLab},radius:3,tag:'linaLab'});
+ // --- Paciente ajudado retribui na manutenção
+ addInteract(22,21,'O paciente do tanque, de pé',function(){
+   showModal('<div class="meta">MANUTENÇÃO</div><h2>Ele ainda é gente</h2><div class="body">Ele está de pé entre os canos, veias recuando do pescoço. “O soro segurou. Então eu seguro você.”\n\nEle entrega uma bateria e pregos, e aponta uma membrana na parede: “Atrás dela tem um duto. Corta com o bisturi e você volta pro laboratório sem passar pela Boca. Eu… vou ficar ouvindo os canos mais um pouco. Eles cantam melhor agora.”</div><button class="choiceBtn" onclick="closeModal()">Aceitar e seguir</button>');
+   S.inv.bateria++;S.ammo+=6;S.flags.pacienteAjuda=true;updateHUD();saveCheckpoint();
+ },{once:true,cond:function(){return S.choices.soro==='deu'&&!S.flags.pacienteAjuda},radius:3,tag:'pacienteAjuda'});
+ // --- Passagens secretas / segredos
+ addInteract(7,6,'Membrana atrás do espelho',function(){
+   S.secrets++;S.inv.sedativo++;S.ammo+=4;sfx('pickup');
+   toast('Segredo encontrado ('+S.secrets+'): um nicho atrás do espelho, com sedativo e pregos. Alguém se preparava para fugir de si mesmo.');
+ },{once:true,cond:function(){return !!S.flags.espelho},tag:'segredoEspelho'});
+ addInteract(19,11,'Compartimento atrás do tanque',function(){
+   S.secrets++;S.inv.bateria++;S.inv.soro++;sfx('pickup');
+   toast('Segredo encontrado ('+S.secrets+'): bateria e soro escondidos atrás do tanque. A caligrafia no rótulo é a sua.');
+ },{once:true,tag:'segredoTanque'});
+ addInteract(31,21,'Duto atrás da membrana',function(){
+   if(!S.items.bisturi){toast('Uma membrana grossa cobre um duto. Precisa de uma lâmina.');return}
+   if(!S.flags.ventOpen){S.flags.ventOpen=true;S.secrets++;toast('Segredo encontrado ('+S.secrets+'): você corta a membrana. O duto leva de volta ao laboratório.');sfx('core');}
+   var w=cellToWorld(18,16);player.x=w.x;player.z=w.z;sfx('door');toast('Você rasteja pelo duto e sai no laboratório. Algo, atrás de você, fecha a membrana com cuidado.');
+ },{radius:2.8});
+ addInteract(18,17,'Duto de manutenção',function(){
+   if(!S.flags.ventOpen){toast('Um duto selado por membrana viva. Do outro lado, alguém respira.');return}
+   var w=cellToWorld(30,21);player.x=w.x;player.z=w.z;sfx('door');toast('O duto devolve você à manutenção. A membrana se fecha atrás de você, educada.');
+ },{radius:2.2,cond:function(){return !!S.flags.ventOpen}});
  addInteract(4,6,'Examinar a cama onde você acordou',function(){
    toast('A cama está morna dos dois lados. Como se alguém tivesse deitado ao seu lado, esperando você acordar.');
    S.san=clamp(S.san-3,0,100);
@@ -1281,8 +1401,9 @@ window.soroDecide=function(give){
  if(give&&S.inv.soro>0){S.inv.soro--;S.ammo+=10;S.choices.soro='deu';
   toast('Ele aponta com o queixo: “Atrás do tanque. Pega. E… obrigado por ainda ser gente.” +10 pregos.');}
  else{S.choices.soro='guardou';S.san=clamp(S.san-4,0,100);
-  toast('Você guarda o soro. Atrás de você, ele começa a cantar baixinho, em harmonia com os canos.');}
- updateHUD();
+  toast('Você guarda o soro. Atrás de você, ele começa a cantar baixinho, em harmonia com os canos.');
+  delayGame(function(){activateByTag('paciente','[o paciente do tanque não está mais no tanque. algo rasteja entre as mesas]')},26000);}
+ updateHUD();saveCheckpoint();
 };
 function finalChoice(){
  var secret=S.fragments>=3;
@@ -1303,7 +1424,9 @@ window.doEnding=function(id){
  $('hud').classList.remove('on');
  $('endKicker').textContent=e.k;$('endTitle').textContent=e.t;$('endBody').textContent=e.b;
  var mins=Math.floor(S.time/60),secs=Math.floor(S.time%60);
- $('endStats').innerHTML='<span>TEMPO '+(mins<10?'0':'')+mins+':'+(secs<10?'0':'')+secs+'</span><span>REGISTROS '+S.docs.length+'/12</span><span>FRAGMENTOS '+S.fragments+'/3</span><span>INFECÇÃO FINAL '+Math.round(S.inf)+'%</span><span>FORMAS VISTAS '+Object.keys(S.seen).length+'/13</span><span>ABATES '+S.kills+'</span>';
+ meta.endings[id]=true;meta.ngPlus=Math.max(meta.ngPlus,S.ngPlus+1);saveMeta();
+ lsDel(SAVE_KEY);S.checkpoint=null;refreshSaveUI();
+ $('endStats').innerHTML='<span>TEMPO '+(mins<10?'0':'')+mins+':'+(secs<10?'0':'')+secs+'</span><span>DIFICULDADE '+DIFFS[S.difficulty].label.toUpperCase()+(S.ngPlus?' · NG+'+S.ngPlus:'')+'</span><span>REGISTROS '+S.docs.length+'/12</span><span>FRAGMENTOS '+S.fragments+'/3</span><span>SEGREDOS '+S.secrets+'</span><span>MORTES '+S.deaths+'</span><span>INFECÇÃO FINAL '+Math.round(S.inf)+'%</span><span>FORMAS VISTAS '+Object.keys(S.seen).length+'/13</span><span>ABATES '+S.kills+'</span><span>FINAIS '+(Object.keys(meta.endings).length)+'/5</span>';
  showScreen('endingScreen');
  sfx(id==='nome'?'anchor':'sting');
  if(id==='destruir'){sfx('core');setTimeout(function(){sfx('growl')},600)}
@@ -1315,31 +1438,85 @@ function setStage(n){
  saveCheckpoint();
  toast('Objetivo: '+OBJECTIVES[n]);
 }
+function sanitizeCheckpoint(d){
+ if(!d||typeof d!=='object'||Array.isArray(d))return null;
+ var num=function(v,def,lo,hi){v=parseFloat(v);return isFinite(v)?clamp(v,lo,hi):def};
+ var obj=function(v){return (v&&typeof v==='object'&&!Array.isArray(v))?v:{}};
+ var arr=function(v){return Array.isArray(v)?v:[]};
+ var c={v:2,stage:Math.round(num(d.stage,0,0,OBJECTIVES.length-1)),
+  hp:num(d.hp,100,20,100),san:num(d.san,100,15,100),inf:num(d.inf,7,0,99),
+  battery:num(d.battery,100,0,100),ammo:Math.round(num(d.ammo,0,0,999)),
+  hasGun:!!d.hasGun,hasLight:!!d.hasLight,
+  inv:{medkit:0,sedativo:0,soro:0,bateria:0},items:obj(d.items),
+  docs:arr(d.docs).filter(function(id){return DOCS.some(function(x){return x.id===id})}),
+  fragments:Math.round(num(d.fragments,0,0,3)),anchors:Math.round(num(d.anchors,0,0,3)),
+  cores:Math.round(num(d.cores,0,0,3)),choices:obj(d.choices),flags:obj(d.flags),seen:obj(d.seen),
+  kills:Math.round(num(d.kills,0,0,9999)),time:num(d.time,0,0,1e7),
+  difficulty:DIFFS[d.difficulty]?d.difficulty:settings.diff,
+  deaths:Math.round(num(d.deaths,0,0,9999)),secrets:Math.round(num(d.secrets,0,0,99)),
+  ngPlus:Math.round(num(d.ngPlus,0,0,99)),
+  px:num(d.px,cellToWorld(4,4).x,-GW*CELL/2,GW*CELL/2),pz:num(d.pz,cellToWorld(4,4).z,-GH*CELL/2,GH*CELL/2),
+  yaw:num(d.yaw,2,-20,20),
+  takenPickups:arr(d.takenPickups),doneTags:arr(d.doneTags),deadCreatures:arr(d.deadCreatures),openDoors:arr(d.openDoors),
+  savedAt:d.savedAt||null};
+ var inv=obj(d.inv);['medkit','sedativo','soro','bateria'].forEach(function(k){c.inv[k]=Math.round(num(inv[k],0,0,99))});
+ // migração de saves antigos: fragmentos/núcleos/âncoras já coletados não podem travar o jogo
+ for(var i=1;i<=c.fragments;i++)if(c.doneTags.indexOf('frag'+i)<0)c.doneTags.push('frag'+i);
+ for(var j=0;j<c.cores;j++)if(c.doneTags.indexOf('core'+j)<0)c.doneTags.push('core'+j);
+ for(var k2=0;k2<c.anchors;k2++)if(c.doneTags.indexOf('anchor'+k2)<0)c.doneTags.push('anchor'+k2);
+ var cell=worldToCell(c.px,c.pz);
+ if(cell.x<0||cell.z<0||cell.x>=GW||cell.z>=GH||grid[cell.z][cell.x]===1){var w=cellToWorld(4,4);c.px=w.x;c.pz=w.z;c.stage=Math.min(c.stage,1)}
+ return c;
+}
 function saveCheckpoint(){
- S.checkpoint=JSON.parse(JSON.stringify({stage:S.stage,hp:Math.max(S.hp,55),san:Math.max(S.san,45),inf:S.inf,
+ S.checkpoint=JSON.parse(JSON.stringify({v:2,stage:S.stage,hp:Math.max(S.hp,55),san:Math.max(S.san,45),inf:Math.min(S.inf,97),
   battery:Math.max(S.battery,40),ammo:S.ammo,hasGun:S.hasGun,hasLight:S.hasLight,inv:S.inv,items:S.items,
   docs:S.docs,fragments:S.fragments,anchors:S.anchors,cores:S.cores,choices:S.choices,flags:S.flags,
-  seen:S.seen,kills:S.kills,time:S.time,px:player.x,pz:player.z,yaw:player.yaw}));
- $('btnContinue').style.display='inline-block';
+  seen:S.seen,kills:S.kills,time:S.time,difficulty:S.difficulty,deaths:S.deaths,secrets:S.secrets,ngPlus:S.ngPlus,
+  px:player.x,pz:player.z,yaw:player.yaw,savedAt:Date.now(),
+  takenPickups:pickups.map(function(p,i){return p.taken?i:-1}).filter(function(i){return i>=0}),
+  doneTags:interactables.filter(function(it){return it.done&&it.tag}).map(function(it){return it.tag}),
+  deadCreatures:creatures.filter(function(c){return c.dead}).map(function(c){return c.tag||c.type}),
+  openDoors:doors.filter(function(d){return d.open}).map(function(d){return d.id})}));
+ lsSet(SAVE_KEY,S.checkpoint);
+ refreshSaveUI();
+}
+function refreshSaveUI(){
+ var c=S.checkpoint,btn=$('btnContinue'),info=$('saveInfo');
+ if(!btn)return;
+ if(c){btn.style.display='inline-block';
+  btn.textContent='CONTINUAR · '+(OBJECTIVES[c.stage]||'').replace(/\.$/,'').toUpperCase();
+  if(info)info.textContent='SALVAMENTO AUTOMÁTICO NESTE APARELHO · '+(DIFFS[c.difficulty]?DIFFS[c.difficulty].label:'')+' · REGISTROS '+(c.docs?c.docs.length:0)+'/12 · FRAGMENTOS '+(c.fragments||0)+'/3';
+ }else{btn.style.display='none';if(info)info.textContent='SEM SALVAMENTO NESTE APARELHO · O JOGO SALVA AUTOMATICAMENTE AO DESPERTAR'}
+ document.querySelectorAll('.diffBtn').forEach(function(b){b.classList.toggle('sel',b.getAttribute('data-diff')===settings.diff)});
 }
 function restoreCheckpoint(){
- var c=S.checkpoint;if(!c)return false;
- var keep=c;
+ var keep=sanitizeCheckpoint(S.checkpoint);
+ if(!keep){lsDel(SAVE_KEY);S.checkpoint=null;refreshSaveUI();return false}
  S=freshState();
- ['stage','hp','san','inf','battery','ammo','hasGun','hasLight','inv','items','docs','fragments','anchors','cores','choices','flags','seen','kills','time'].forEach(function(k){S[k]=keep[k]});
+ ['stage','hp','san','inf','battery','ammo','hasGun','hasLight','inv','items','docs','fragments','anchors','cores','choices','flags','seen','kills','time','difficulty','deaths','secrets','ngPlus'].forEach(function(k){S[k]=keep[k]});
+ S.deaths=Math.max(S.deaths,meta.deaths);
+ settings.diff=S.difficulty;
  S.checkpoint=keep;S.lightOn=S.hasLight;
  player.x=keep.px;player.z=keep.pz;player.yaw=keep.yaw;player.pitch=0;
  // reabre portas conforme progresso
  doors.forEach(function(d){
-   var should=d.canOpen()&&(d.id==='lab'?S.stage>=4:d.id==='cirurgia'?S.stage>=6:d.id==='tuneis'?S.stage>=7:d.id==='contencao'?S.stage>=8:S.stage>=10);
+   var should=keep.openDoors.indexOf(d.id)>=0||(d.canOpen()&&(d.id==='lab'?S.stage>=4:d.id==='cirurgia'?S.stage>=6:d.id==='tuneis'?S.stage>=7:d.id==='contencao'?S.stage>=8:S.stage>=10));
    d.open=!!should;d.grp.position.y=should?-3.2:0;d.stripe.material=should?MATS.screen:MATS.screenRed;
  });
+ pickups.forEach(function(p,i){p.taken=keep.takenPickups.indexOf(i)>=0;p.mesh.visible=!p.taken});
+ interactables.forEach(function(it){it.done=!!(it.tag&&keep.doneTags.indexOf(it.tag)>=0);if(it.marker)it.marker.visible=!it.done});
+ coreMeshes.forEach(function(cm,i){var gone=!!S.flags['coreDone'+i]||keep.doneTags.indexOf('core'+i)>=0;cm.core.visible=!gone;cm.glow.visible=!gone});
+ if(window.__linaMesh)window.__linaMesh.visible=S.choices.lina!=='libertou';
  creatures.forEach(function(cr){cr.active=false;cr.mesh.visible=false;cr.dead=false;cr.hp=cr.maxHp;cr.x=cr.home.x;cr.z=cr.home.z;cr.mesh.position.x=cr.x;cr.mesh.position.z=cr.z;cr.mesh.rotation.x=0;cr.state='idle'});var _boca=creatureByType('boca');if(_boca){_boca.active=true;_boca.mesh.visible=true}
+ creatures.forEach(function(cr){if(keep.deadCreatures.indexOf(cr.tag||cr.type)>=0){cr.dead=true;cr.active=false;cr.mesh.visible=true;cr.mesh.rotation.x=Math.PI/2.2;cr.mesh.position.y=.3}});
+ if(S.choices.soro==='guardou'&&S.stage>=4&&!creatureByTag('paciente').dead)activateByTag('paciente');
  if(S.stage>=3)activateCreature('rastejante');
  if(S.stage>=4){activateCreature('testemunha');activateCreature('larva')}
  if(S.stage>=6){activateCreature('dobrado');if(!S.flags.cirurgiaoMorto)activateCreature('cirurgiao')}
  if(S.stage>=7){activateCreature('cantor');if(S.cores<3)activateCreature('cartografo')}
  if(S.stage>=8&&S.anchors<3){activateCreature('mae');activateCreature('colosso')}
+ if(S.stage>=7&&S.choices.lina)activateCreature('coletora');
  if(S.stage>=9){activateCreature('presenca');activateCreature('gemeo')}
  $('objectiveText').textContent=OBJECTIVES[S.stage]||'';
  updateHUD();return true;
@@ -1367,12 +1544,22 @@ function updateHUD(){
  $('ammoNum').textContent=S.hasGun?S.ammo:'—';
  $('weaponName').textContent=S.hasGun?'PISTOLA DE PREGOS':(S.items.bisturi?'BISTURI DE OSSO':'SEM ARMA');
  $('veins').style.opacity=clamp((S.inf-25)/90,0,.85);
+ var hands=$('hands');
+ hands.style.opacity=playing?clamp((S.inf-18)/75,0,.92):0;
+ hands.style.transform='scaleY('+(1+S.inf/260)+')';
+ [30,55,80].forEach(function(th){
+  if(S.inf>=th&&!S.flags['infTh'+th]){S.flags['infTh'+th]=true;
+   toast(th===30?'Suas veias escureceram. Os dedos parecem mais longos.':
+         th===55?'Você ouve a instalação respirar — e respira junto, sem querer.':
+                 'O espelho não mostraria mais você. Mostraria o rascunho seguinte.');
+   sfx('breath');}
+ });
  $('sanityFx').style.opacity=clamp((55-S.san)/70,0,.8);
 }
 function showScreen(id){
- ['titleScreen','codexScreen','howScreen','docsScreen','endingScreen','deathScreen'].forEach(function(s){
+ ['titleScreen','codexScreen','howScreen','docsScreen','galleryScreen','endingScreen','deathScreen'].forEach(function(s){
   $(s).classList.toggle('on',s===id)});
- if(!id)['titleScreen','codexScreen','howScreen','docsScreen','endingScreen','deathScreen'].forEach(function(s){$(s).classList.remove('on')});
+ if(!id)['titleScreen','codexScreen','howScreen','docsScreen','galleryScreen','endingScreen','deathScreen'].forEach(function(s){$(s).classList.remove('on')});
 }
 function showModal(html){
  modalOpen=true;$('modalBox').innerHTML=html;$('modal').classList.add('on');exitPointer();
@@ -1381,13 +1568,13 @@ window.closeModal=function(){modalOpen=false;$('modal').classList.remove('on')};
 function exitPointer(){if(document.pointerLockElement)document.exitPointerLock()}
 function damage(amount,infAmount,source){
  if(S.dead||S.ended||!playing)return;
- S.hp-=amount;if(infAmount)S.inf=clamp(S.inf+infAmount,0,100);
+ S.hp-=amount*diff().dmg;if(infAmount)S.inf=clamp(S.inf+infAmount,0,100);
  $('hurt').style.opacity=1;setTimeout(function(){$('hurt').style.opacity=0},260);
  sfx('hurt');updateHUD();
  if(S.hp<=0)die(source);
 }
 function die(source){
- S.dead=true;playing=false;document.body.classList.remove('playing');exitPointer();
+ S.dead=true;S.deaths++;meta.deaths=Math.max(meta.deaths,S.deaths);saveMeta();playing=false;document.body.classList.remove('playing');exitPointer();
  $('hud').classList.remove('on');
  if(source==='infecção'){
    $('deathTitle').textContent='A correção se completou.';
@@ -1398,14 +1585,30 @@ function die(source){
  }
  showScreen('deathScreen');sfx('sting');
 }
+function codexArt(id){
+ var D='#33262c',B='#cfc4a4',R='#8f1220',F='#5d2d28',E='#e8e2cc';
+ var art={
+ rastejante:'<path d="M35 82 Q100 18 165 82" stroke="'+D+'" stroke-width="20" fill="none" stroke-linecap="round"/><path d="M48 78 L30 106 M72 52 L58 106 M128 52 L142 106 M152 78 L170 106" stroke="'+D+'" stroke-width="9" stroke-linecap="round"/><circle cx="100" cy="88" r="15" fill="'+D+'"/><circle cx="94" cy="92" r="3.4" fill="'+E+'"/><circle cx="106" cy="92" r="3.4" fill="'+E+'"/><ellipse cx="100" cy="46" rx="30" ry="13" fill="'+F+'" opacity=".8"/>',
+ testemunha:'<path d="M100 14 L126 108 L74 108 Z" fill="'+D+'"/><circle cx="100" cy="30" r="17" fill="#141017"/>'+[0,1,2,3,4,5,6,7,8].map(function(i){return '<circle cx="'+(84+(i%3)*16)+'" cy="'+(22+Math.floor(i/3)*13)+'" r="4" fill="'+E+'"/><circle cx="'+(84+(i%3)*16)+'" cy="'+(22+Math.floor(i/3)*13)+'" r="1.7" fill="'+R+'"/>'}).join('')+'<path d="M100 52 L100 108" stroke="'+B+'" stroke-width="5" stroke-dasharray="6 5"/>',
+ coletora:'<path d="M100 44 L122 108 L78 108 Z" fill="#3c4038"/><rect x="94" y="24" width="12" height="26" fill="#9a7a68"/><ellipse cx="100" cy="18" rx="13" ry="16" fill="#9a7a68"/><circle cx="95" cy="16" r="2.6" fill="'+D+'"/><circle cx="105" cy="16" r="2.6" fill="'+D+'"/><path d="M88 27 Q100 36 112 27" stroke="'+R+'" stroke-width="3" fill="none"/><path d="M84 58 L64 92 M116 58 L136 92 M100 70 L124 84" stroke="#9a7a68" stroke-width="7" stroke-linecap="round"/><circle cx="128" cy="86" r="7" fill="none" stroke="'+B+'" stroke-width="3"/>',
+ dobrado:'<path d="M52 22 L100 66 L148 22 L132 108 L68 108 Z" fill="'+D+'"/><circle cx="100" cy="34" r="14" fill="#141017"/><circle cx="100" cy="32" r="5" fill="'+E+'"/><path d="M84 48 L70 60 M116 48 L130 60" stroke="'+B+'" stroke-width="5"/><path d="M62 70 L34 104 M82 80 L66 108 M118 80 L134 108 M138 70 L166 104" stroke="'+D+'" stroke-width="9" stroke-linecap="round"/><circle cx="82" cy="88" r="10" fill="'+R+'"/><circle cx="104" cy="96" r="12" fill="'+F+'"/><circle cx="124" cy="86" r="9" fill="'+R+'"/>',
+ boca:'<path d="M78 6 Q58 55 78 106 M122 6 Q142 55 122 106" stroke="'+F+'" stroke-width="17" fill="none"/><ellipse cx="100" cy="56" rx="20" ry="50" fill="#12040a"/>'+[0,1,2,3,4,5,6].map(function(i){return '<path d="M84 '+(18+i*13)+' L98 '+(24+i*13)+' L84 '+(30+i*13)+' Z M116 '+(24+i*13)+' L102 '+(30+i*13)+' L116 '+(36+i*13)+' Z" fill="'+B+'"/>'}).join(''),
+ gemeo:'<ellipse cx="88" cy="26" rx="15" ry="18" fill="#9a7a68"/><path d="M88 44 L108 108 L68 108 Z" fill="#23262b"/><circle cx="82" cy="24" r="3.6" fill="#000"/><circle cx="94" cy="24" r="3.6" fill="#000"/><ellipse cx="118" cy="32" rx="15" ry="18" fill="#9a7a68" opacity=".45"/><path d="M118 50 L138 108 L98 108 Z" fill="#23262b" opacity=".45"/><path d="M76 66 Q88 72 100 66" stroke="'+R+'" stroke-width="3" fill="none"/>',
+ cirurgiao:'<path d="M100 40 L134 108 L66 108 Z" fill="'+D+'"/><circle cx="100" cy="26" r="17" fill="#5e4238"/><circle cx="92" cy="23" r="3.4" fill="'+E+'"/><circle cx="108" cy="23" r="3.4" fill="'+E+'"/><circle cx="100" cy="14" r="3.4" fill="'+E+'"/><circle cx="100" cy="72" r="15" fill="'+R+'"/><path d="M72 56 L128 88 M128 56 L72 88 M74 72 L126 72" stroke="'+B+'" stroke-width="4"/><path d="M70 52 L38 88 M130 52 L162 88" stroke="'+D+'" stroke-width="10" stroke-linecap="round"/><path d="M38 88 L30 108 M162 88 L170 108" stroke="'+B+'" stroke-width="6"/>',
+ larva:'<path d="M28 76 Q70 44 118 62 Q158 76 172 58" stroke="#a87a6a" stroke-width="24" fill="none" stroke-linecap="round"/><circle cx="172" cy="56" r="15" fill="'+R+'"/><circle cx="172" cy="56" r="7" fill="#12040a"/>'+[0,1,2,3].map(function(i){return '<path d="M'+(52+i*30)+' 76 L'+(42+i*30)+' 104 M'+(62+i*30)+' 72 L'+(76+i*30)+' 102" stroke="#9a7a68" stroke-width="5" stroke-linecap="round"/>'}).join(''),
+ cantor:'<rect x="128" y="4" width="26" height="104" fill="#2a2d33"/><rect x="46" y="4" width="18" height="104" fill="#22252a"/><path d="M96 44 L120 108 L72 108 Z" fill="#3a2a26"/><circle cx="96" cy="28" r="15" fill="#9a7a68"/><circle cx="96" cy="50" r="9" fill="#a87a6a"/><circle cx="96" cy="66" r="7" fill="#a87a6a"/><circle cx="96" cy="80" r="5.5" fill="#a87a6a"/><path d="M78 58 L48 84 M114 58 L142 78" stroke="#5e4238" stroke-width="8" stroke-linecap="round"/><circle cx="141" cy="60" r="9" fill="none" stroke="'+R+'" stroke-width="4"/>',
+ mae:'<ellipse cx="100" cy="58" rx="44" ry="50" fill="#a87a6a" opacity=".55"/><ellipse cx="84" cy="66" rx="14" ry="22" fill="#3a2a26"/><ellipse cx="116" cy="58" rx="12" ry="19" fill="#3a2a26"/><circle cx="84" cy="42" r="8" fill="#3a2a26"/><circle cx="116" cy="36" r="7" fill="#3a2a26"/><circle cx="88" cy="24" r="4" fill="'+E+'"/><circle cx="112" cy="24" r="4" fill="'+E+'"/><path d="M60 44 Q28 70 44 104 M140 44 Q172 70 156 104" stroke="#9a7a68" stroke-width="9" fill="none" stroke-linecap="round"/>',
+ colosso:'<path d="M100 104 Q52 66 60 34 Q66 10 88 14 Q100 16 100 30 Q100 16 112 14 Q134 10 140 34 Q148 66 100 104Z" fill="'+F+'"/><circle cx="100" cy="48" r="17" fill="'+E+'"/><circle cx="100" cy="48" r="8" fill="#000"/><path d="M66 30 Q34 18 16 34 M134 30 Q166 18 184 34 M70 76 Q38 88 22 104 M130 76 Q162 88 178 104" stroke="'+F+'" stroke-width="9" fill="none" stroke-linecap="round"/>',
+ presenca:'<circle cx="100" cy="55" r="24" fill="#000"/><ellipse cx="100" cy="55" rx="62" ry="20" fill="none" stroke="'+R+'" stroke-width="2.5" transform="rotate(-18 100 55)"/><ellipse cx="100" cy="55" rx="78" ry="26" fill="none" stroke="#7fb4c9" stroke-width="2" transform="rotate(24 100 55)"/><ellipse cx="100" cy="55" rx="46" ry="42" fill="none" stroke="'+B+'" stroke-width="1.6" opacity=".6"/>',
+ cartografo:'<path d="M100 38 L128 108 L72 108 Z" fill="#1e1a24"/><circle cx="100" cy="24" r="16" fill="#5e4238"/><path d="M84 24 L116 24" stroke="'+R+'" stroke-width="6"/><path d="M100 30 Q98 48 104 62" stroke="#12040a" stroke-width="4" fill="none"/><path d="M80 56 Q100 48 120 60 M78 76 Q100 66 122 80 M80 94 Q100 86 120 96" stroke="'+R+'" stroke-width="2.4" fill="none"/><path d="M76 54 L44 88 M124 54 L156 88" stroke="#5e4238" stroke-width="8" stroke-linecap="round"/><path d="M44 88 L34 106 M48 90 L44 108 M156 88 L166 106 M152 90 L156 108" stroke="'+B+'" stroke-width="3.4"/>'
+ };
+ return '<svg width="200" height="110" viewBox="0 0 200 110" role="img" aria-label="Representação de '+id+'">'+(art[id]||art.presenca)+'</svg>';
+}
 function renderCodex(){
  $('codexGrid').innerHTML=CREATURES.map(function(c){
-  var eyes='';for(var i=0;i<Math.min(c.eyes,9);i++)eyes+='<circle cx="'+(70+ (i%3)*30)+'" cy="'+(28+Math.floor(i/3)*16)+'" r="5" fill="#d8cfb8"/><circle cx="'+(70+(i%3)*30)+'" cy="'+(28+Math.floor(i/3)*16)+'" r="2" fill="#8f1220"/>';
-  var limbs='';for(var l=0;l<c.limbs;l++){var x=55+l*(90/Math.max(1,c.limbs-1||1));limbs+='<path d="M100 62 Q '+x+' 84 '+(x+(l%2?14:-14))+' 108" stroke="#0a0a0c" stroke-width="9" fill="none" stroke-linecap="round"/>'}
-  var spine='';if(c.spine)for(var s=0;s<6;s++)spine+='<rect x="96" y="'+(34+s*12)+'" width="8" height="7" fill="#cfc4a4"/>';
-  return '<article class="card"><div class="sil"><svg width="200" height="110" viewBox="0 0 200 110">'+limbs+
-   '<ellipse cx="100" cy="58" rx="26" ry="34" fill="#0a0a0c"/><ellipse cx="100" cy="30" rx="17" ry="20" fill="#0d0b0e"/>'+spine+eyes+'</svg></div>'+
+  return '<article class="card"><div class="sil">'+codexArt(c.id)+'</div>'+
    '<div class="role">'+c.role+'</div><h3>'+c.name+'</h3><dl>'+
+   '<div><dt>NOME</dt><dd>'+c.name+'</dd></div>'+
    '<div><dt>ANATOMIA</dt><dd>'+c.anat+'</dd></div>'+
    '<div><dt>ORIGEM</dt><dd>'+c.orig+'</dd></div>'+
    '<div><dt>COMPORTAMENTO</dt><dd>'+c.comp+'</dd></div>'+
@@ -1420,6 +1623,19 @@ function renderCodex(){
 }
 function renderDocs(){
  $('docCount').textContent='· '+S.docs.length+'/12';
+ var cell=worldToCell(player.x,player.z),cur=zoneAt(cell.x,cell.z);
+ var rects=ZONES.map(function(z,i){
+  return '<rect x="'+(z.x1*10)+'" y="'+(z.z1*10)+'" width="'+((z.x2-z.x1+1)*10)+'" height="'+((z.z2-z.z1+1)*10)+'" fill="'+(i===cur?'rgba(143,18,32,.55)':'rgba(216,207,184,.10)')+'" stroke="'+(i===cur?'#c81e2e':'rgba(216,207,184,.4)')+'"/>'+
+  '<text x="'+((z.x1+z.x2+1)*5)+'" y="'+((z.z1+z.z2+1)*5)+'" fill="#d8cfb8" font-size="9" text-anchor="middle" font-family="monospace">'+['DESPERTAR','ENFERMARIA','LABORATÓRIO','CIRURGIA','MANUTENÇÃO','CONTENÇÃO','NÚCLEO'][i]+'</text>';
+ }).join('');
+ var ch=[];
+ if(S.choices.lina)ch.push('Lina: '+(S.choices.lina==='libertou'?'libertada':'deixada atrás do vidro'));
+ if(S.choices.soro)ch.push('Paciente do tanque: '+(S.choices.soro==='deu'?'recebeu o soro':'ficou sem soro'));
+ $('mapBox').innerHTML='<div class="kicker">MAPA DA INSTALAÇÃO · DIÁRIO</div>'+
+  '<svg viewBox="0 0 380 300" role="img" aria-label="Mapa das sete zonas">'+rects+
+  '<circle cx="'+(cell.x*10+5)+'" cy="'+(cell.z*10+5)+'" r="5" fill="#fff"/><circle cx="'+(cell.x*10+5)+'" cy="'+(cell.z*10+5)+'" r="10" fill="none" stroke="#c81e2e"/></svg>'+
+  '<p class="sub">Objetivo: '+(OBJECTIVES[S.stage]||'')+'<br>Registros '+S.docs.length+'/12 · Fragmentos '+S.fragments+'/3 · Segredos '+S.secrets+' · Mortes '+S.deaths+
+  (ch.length?'<br>Escolhas: '+ch.join(' · '):'')+'</p>';
  if(!S.docs.length){$('docsGrid').innerHTML='<p class="sub">Nenhum registro recuperado ainda. Eles estão sobre mesas, dentro de jalecos e em lugares onde a instalação não olha.</p>';return}
  $('docsGrid').innerHTML=S.docs.map(function(id){
   var d=DOCS.filter(function(x){return x.id===id})[0];
@@ -1427,11 +1643,23 @@ function renderDocs(){
  }).join('');
 }
 window.readDoc=readDoc;
+function renderGallery(){
+ $('galleryGrid').innerHTML=Object.keys(ENDINGS).map(function(id){
+  var e=ENDINGS[id],un=!!meta.endings[id];
+  return '<article class="card endCard'+(un?'':' locked')+'"><div class="sil">'+codexArt(id==='nome'?'presenca':id==='transformar'?'gemeo':id==='destruir'?'colosso':id==='olhar'?'testemunha':'boca')+'</div>'+
+  '<div class="role">'+e.k+'</div><h3>'+(un?e.t:'Final não alcançado')+'</h3><dl><div><dd>'+
+  (un?e.b.split('\n')[0]:'A instalação ainda guarda esta maneira de terminar. Continue descendo.')+'</dd></div></dl></article>';
+ }).join('')+'<article class="card"><div class="role">REGISTRO</div><h3>'+Object.keys(meta.endings).length+'/5 finais · '+meta.deaths+' mortes</h3><dl><div><dd>'+(meta.ngPlus?'Novo Jogo+ liberado: desperte de novo a partir da tela de final, com mais infecção, mais equipamento — e criaturas que lembram de você.':'Termine o jogo uma vez para liberar o Novo Jogo+.')+'</dd></div></dl></article>';
+}
 function renderHow(){
- $('howGrid').innerHTML=HOW.map(function(h){return '<article class="card"><h3>'+h[0]+'</h3><dl><div><dd>'+h[1]+'</dd></div></dl></article>'}).join('')+
+ var controls='<article class="card"><h3>Controles atuais</h3><dl><div><dd>WASD/setas mover · mouse arrastar ou clicar para capturar o olhar · '+
+  bindLabel(settings.bindings.interact)+' interagir · '+bindLabel(settings.bindings.light)+' lanterna · '+
+  bindLabel(settings.bindings.crouch)+' agachar · '+bindLabel(settings.bindings.inventory)+' inventário · clique/espaço atirar · SHIFT correr · ESC/P pausa · M som. No celular: joystick, arrastar para olhar e botões USAR/ATIRAR/LUZ/AGACHAR. As teclas podem ser remapeadas nas configurações.</dd></div></dl></article>';
+ $('howGrid').innerHTML=controls+HOW.map(function(h){return '<article class="card"><h3>'+h[0]+'</h3><dl><div><dd>'+h[1]+'</dd></div></dl></article>'}).join('')+
  '<article class="card"><h3>Os cinco finais</h3><dl><div><dd>Selar, destruir, olhar, transformar — e um quinto, secreto, para quem reunir os três fragmentos do nome. A infecção alta pode decidir por você.</dd></div></dl></article>';
 }
 function inventoryModal(){
+ paused=true;
  var names={medkit:['Kit médico','Restaura 45 de corpo.'],sedativo:['Sedativo','Restaura 40 de mente.'],soro:['Soro de contenção','Reduz a infecção em 35.'],bateria:['Bateria','Restaura a lanterna.']};
  var items=Object.keys(names).map(function(k){
   return '<div class="invItem"><b>'+names[k][0]+'</b><span>× '+S.inv[k]+'</span><p>'+names[k][1]+'</p>'+
@@ -1448,7 +1676,7 @@ function inventoryModal(){
  if(S.fragments)keyItems.push('Fragmentos do nome ('+S.fragments+'/3)');
  showModal('<div class="meta">INVENTÁRIO</div><h2>O que você carrega</h2><div class="invGrid">'+items+'</div>'+
  '<div class="body" style="font-size:14px">Itens-chave: '+(keyItems.length?keyItems.join(' · '):'nenhum ainda')+'</div>'+
- '<button class="choiceBtn" onclick="closeModal();paused=false">Fechar</button>');
+ '<button class="choiceBtn" onclick="resumeGame()">Fechar</button>');
 }
 window.useItem=function(k){
  if(S.inv[k]<=0)return;S.inv[k]--;
@@ -1459,43 +1687,66 @@ window.useItem=function(k){
  sfx('pickup');updateHUD();inventoryModal();
  toast('Usado. O corpo agradece — ou finge.');
 };
+var remapTarget=null;
+function bindLabel(code){return code.replace('Key','').replace('Digit','')}
 function settingsModal(fromPause){
  showModal('<div class="meta">CONFIGURAÇÕES</div><h2>Ajustes</h2>'+
+ '<div class="setRow"><label>Dificuldade<small>'+DIFFS[settings.diff].desc+'</small></label><select id="setDiff"><option value="testemunha">Testemunha</option><option value="sobrevivente">Sobrevivente</option><option value="carne">Carne</option></select></div>'+
  '<div class="setRow"><label>Sensibilidade do olhar<small>Mouse e toque</small></label><input type="range" id="setSens" min="0.4" max="2.2" step="0.1" value="'+settings.sens+'"></div>'+
- '<div class="setRow"><label>Volume<small>Drone, vozes e o que não deveria soar</small></label><input type="range" id="setVol" min="0" max="1" step="0.05" value="'+settings.vol+'"></div>'+
- '<div class="setRow"><label>Qualidade gráfica<small>Baixa ajuda em celulares fracos</small></label><select id="setQ"><option value="auto">Automática</option><option value="low">Baixa</option><option value="high">Alta</option></select></div>'+
+ '<div class="setRow"><label>Volume geral</label><input type="range" id="setVol" min="0" max="1" step="0.05" value="'+settings.vol+'"></div>'+
+ '<div class="setRow"><label>Música e ambiente<small>Drone grave e dissonância</small></label><input type="range" id="setVolMusic" min="0" max="1" step="0.05" value="'+settings.volMusic+'"></div>'+
+ '<div class="setRow"><label>Efeitos<small>Portas, tiros, impactos</small></label><input type="range" id="setVolFx" min="0" max="1" step="0.05" value="'+settings.volFx+'"></div>'+
+ '<div class="setRow"><label>Vozes<small>Sussurros, cantos, gritos</small></label><input type="range" id="setVolVoice" min="0" max="1" step="0.05" value="'+settings.volVoice+'"></div>'+
+ '<div class="setRow"><label>Qualidade gráfica<small>Automática mede o FPS e ajusta resolução e sombras</small></label><select id="setQ"><option value="auto">Automática</option><option value="low">Baixa</option><option value="high">Alta</option></select></div>'+
  '<div class="setRow"><label>Reduzir flashes<small>Luzes piscantes e alucinações mais suaves</small></label><select id="setFlash"><option value="0">Não</option><option value="1">Sim</option></select></div>'+
- '<div class="setRow"><label>Legendas de sons<small>Descreve o que você ouve</small></label><select id="setSubs"><option value="1">Ligadas</option><option value="0">Desligadas</option></select></div>'+
+ '<div class="setRow"><label>Reduzir tremor de câmera<small>Sanidade baixa e infecção sem balanço</small></label><select id="setShake"><option value="0">Não</option><option value="1">Sim</option></select></div>'+
+ '<div class="setRow"><label>Legendas de sons<small>Descreve o que você ouve, com direção</small></label><select id="setSubs"><option value="1">Ligadas</option><option value="0">Desligadas</option></select></div>'+
+ '<div class="setRow"><label>Tecla: interagir</label><button class="bindBtn" data-bind="interact">'+bindLabel(settings.bindings.interact)+'</button></div>'+
+ '<div class="setRow"><label>Tecla: lanterna</label><button class="bindBtn" data-bind="light">'+bindLabel(settings.bindings.light)+'</button></div>'+
+ '<div class="setRow"><label>Tecla: agachar</label><button class="bindBtn" data-bind="crouch">'+bindLabel(settings.bindings.crouch)+'</button></div>'+
+ '<div class="setRow"><label>Tecla: inventário</label><button class="bindBtn" data-bind="inventory">'+bindLabel(settings.bindings.inventory)+'</button></div>'+
  '<button class="choiceBtn" onclick="applySettings()">Aplicar</button>'+
  (fromPause?'<button class="choiceBtn" onclick="pauseModal()">Voltar à pausa</button>':'<button class="choiceBtn" onclick="closeModal()">Fechar</button>'));
  $('setQ').value=settings.quality;$('setFlash').value=settings.reduceFlash?'1':'0';$('setSubs').value=settings.subs?'1':'0';
+ $('setShake').value=settings.reduceShake?'1':'0';$('setDiff').value=settings.diff;
+ document.querySelectorAll('.bindBtn').forEach(function(b){
+  b.onclick=function(){remapTarget=b.getAttribute('data-bind');b.textContent='PRESSIONE UMA TECLA…'};
+ });
 }
 window.applySettings=function(){
  settings.sens=parseFloat($('setSens').value);settings.vol=parseFloat($('setVol').value);
- settings.quality=$('setQ').value;settings.reduceFlash=$('setFlash').value==='1';settings.subs=$('setSubs').value==='1';
+ settings.volMusic=parseFloat($('setVolMusic').value);settings.volFx=parseFloat($('setVolFx').value);settings.volVoice=parseFloat($('setVolVoice').value);
+ settings.quality=$('setQ').value;settings.reduceFlash=$('setFlash').value==='1';settings.reduceShake=$('setShake').value==='1';settings.subs=$('setSubs').value==='1';
+ settings.diff=$('setDiff').value;if(playing||paused)S.difficulty=settings.diff;
  if(master)master.gain.value=muted?0:settings.vol;
- if(renderer)renderer.setPixelRatio(Math.min(devicePixelRatio||1,settings.quality==='low'?1:settings.quality==='high'?2:1.8));
- closeModal();toast('Ajustes aplicados.');
+ if(musicGain)musicGain.gain.value=settings.volMusic;
+ if(fxGain)fxGain.gain.value=settings.volFx;
+ if(voiceGain)voiceGain.gain.value=settings.volVoice;
+ if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio||1,settings.quality==='low'?1:settings.quality==='high'?2:1.5));
+  flash.castShadow=settings.quality!=='low';}
+ saveSettings();refreshSaveUI();
+ if(paused)pauseModal();else closeModal();toast('Ajustes aplicados.');
 };
 function pauseModal(){
  paused=true;
+ if(AC&&AC.state==='running')AC.suspend();
  showModal('<div class="meta">PAUSA · A INSTALAÇÃO ESPERA</div><h2>Respira.</h2><div class="body">Objetivo: '+(OBJECTIVES[S.stage]||'')+'\nRegistros: '+S.docs.length+'/12 · Fragmentos: '+S.fragments+'/3 · Infecção: '+Math.round(S.inf)+'%</div>'+
  '<button class="choiceBtn" onclick="resumeGame()">Continuar</button>'+
  '<button class="choiceBtn" onclick="closeModal();inventoryModal()">Inventário</button>'+
  '<button class="choiceBtn" onclick="closeModal();renderDocs();showScreen(\'docsScreen\')">Documentos</button>'+
- '<button class="choiceBtn" onclick="closeModal();renderCodex();showScreen(\'codexScreen\')">Arquivo das criaturas</button>'+
+ '<button class="choiceBtn" onclick="closeModal();renderCodex();showScreen(\'codexScreen\')">Arquivo das criaturas · 13</button>'+
+ '<button class="choiceBtn" onclick="closeModal();renderGallery();showScreen(\'galleryScreen\')">Galeria de finais ('+Object.keys(meta.endings).length+'/5)</button>'+
  '<button class="choiceBtn" onclick="settingsModal(true)">Configurações</button>'+
  '<button class="choiceBtn" onclick="saveCodeModal()">Código de progresso (guardar / carregar)</button>'+
  '<button class="choiceBtn" onclick="restartCheckpoint()">Voltar ao checkpoint</button>'+
  '<button class="choiceBtn" onclick="goTitle()">Tela inicial</button>');
 }
-window.resumeGame=function(){paused=false;closeModal()};
-window.restartCheckpoint=function(){closeModal();paused=false;if(restoreCheckpoint()){startPlaying(false);toast('Checkpoint restaurado. A instalação finge que nada aconteceu.')}};
-window.goTitle=function(){closeModal();paused=false;playing=false;titleMode=true;document.body.classList.remove('playing');$('hud').classList.remove('on');showScreen('titleScreen')};
+window.resumeGame=function(){paused=false;closeModal();initAudio()};
+window.restartCheckpoint=function(){closeModal();paused=false;initAudio();if(restoreCheckpoint()){startPlaying(false);toast('Checkpoint restaurado. A instalação finge que nada aconteceu.')}};
+window.goTitle=function(){closeModal();paused=false;initAudio();refreshSaveUI();playing=false;titleMode=true;document.body.classList.remove('playing');$('hud').classList.remove('on');showScreen('titleScreen')};
 function progressCode(){
- saveCheckpoint();
- var data=JSON.stringify(S.checkpoint);
- return btoa(unescape(encodeURIComponent(data)));
+ if(playing||paused||!S.checkpoint)saveCheckpoint();
+ return btoa(unescape(encodeURIComponent(JSON.stringify(S.checkpoint))));
 }
 function saveCodeModal(){
  var code='';try{code=progressCode()}catch(e){}
@@ -1505,16 +1756,18 @@ function saveCodeModal(){
  '<div class="body" style="margin-top:18px">Ou cole um código para carregar:</div>'+
  '<textarea id="codeIn" placeholder="Cole o código aqui"></textarea>'+
  '<button class="choiceBtn" onclick="loadCode()">Carregar código</button>'+
- '<button class="choiceBtn" onclick="closeModal()">Fechar</button>');
+ '<button class="choiceBtn" onclick="closeSaveCode()">Fechar</button>');
 }
+window.closeSaveCode=function(){if(paused)pauseModal();else closeModal()};
 window.copyCode=function(){
  var t=$('codeOut');t.select();
  try{navigator.clipboard.writeText(t.value);toast('Código copiado.')}catch(e){document.execCommand&&document.execCommand('copy');toast('Código selecionado — copie manualmente.')}
 };
 window.loadCode=function(){
  try{
-  var data=JSON.parse(decodeURIComponent(escape(atob($('codeIn').value.trim()))));
-  S.checkpoint=data;closeModal();
+  var data=sanitizeCheckpoint(JSON.parse(decodeURIComponent(escape(atob($('codeIn').value.trim())))));
+  if(!data)throw new Error('invalid');
+  S.checkpoint=data;lsSet(SAVE_KEY,data);closeModal();
   if(restoreCheckpoint()){titleMode=false;startPlaying(false);toast('Progresso carregado. A instalação reconhece você.')}
  }catch(e){toast('Código inválido. A instalação não reconhece essas letras.')}
 };
@@ -1580,7 +1833,7 @@ function hurtCreature(c,amount){
  }
 }
 /* ============ IA / UPDATE ============ */
-var heartT=0,whisperT=18,eventT=25,stepT=0,infT=0;
+var heartT=0,breathT=3,whisperT=18,eventT=25,stepT=0,infT=0;
 function updateCreatures(dt,t){
  var danger=0;
  creatures.forEach(function(c){
@@ -1594,13 +1847,13 @@ function updateCreatures(dt,t){
   // sons espaciais
   c.soundT-=dt;
   if(c.soundT<=0){c.soundT=4+Math.random()*7;
-    if(d<24)sfx(c.sound,panFor(c.x,c.z));}
+    if(d<26)sfx(c.sound,panFor(c.x,c.z),d);}
   if(d<14)danger=Math.max(danger,1-d/14);
   // dreno de sanidade por observação
   if(c.sanDrain&&los&&d<c.sight){
     var looking=facingDot(c.x,c.z)>.35;
     if(c.type==='testemunha'&&!looking){/* não olhar protege */}
-    else S.san=clamp(S.san-c.sanDrain*dt*(looking?1:.45),0,100);
+    else S.san=clamp(S.san-c.sanDrain*diff().san*dt*(looking?1:.45),0,100);
   }
   if(c.stun>0){c.stun-=dt;c.mesh.rotation.z=Math.sin(t*22)*.05;return}
   c.mesh.rotation.z=0;
@@ -1623,7 +1876,7 @@ function updateCreatures(dt,t){
       if(c.attackCd<=-2.2&&d<11){
         c.attackCd=1.6;sfx('growl',panFor(c.x,c.z));
         subtitle('[um tentáculo varre a câmara — CORRA ou agache atrás das âncoras]',2400);
-        setTimeout(function(){
+        delayGame(function(){
           if(!playing||S.anchors>=3)return;
           var dd2=Math.sqrt(dist2(player.x,player.z,c.x,c.z));
           if(dd2<8.5&&!player.crouch)damage(16,5,'colosso');
@@ -1664,7 +1917,7 @@ function updateCreatures(dt,t){
   }
   // detecção
   var noiseR=player.crouch?2.2:(player.sprint&&player.moving?13:player.moving?7:3.5);
-  var detected=(los&&d<c.sight&&!(player.crouch&&d>5))||d<Math.min(c.hear,noiseR);
+  var detected=(los&&d<c.sight*diff().sight&&!(player.crouch&&d>5))||d<Math.min(c.hear*diff().hear,noiseR);
   if(c.type==='coletora')detected=detected||d<8; // ouve o coração
   if(c.type==='larva')detected=d<5&&player.moving;
   if(c.aggro&&detected)c.state='hunt';
@@ -1683,7 +1936,7 @@ function updateCreatures(dt,t){
       var target=c.path.length?c.path[0]:{x:player.x,z:player.z};
       if(c.path.length&&dist2(c.x,c.z,target.x,target.z)<.35)c.path.shift();
       var ang2=Math.atan2(target.x-c.x,target.z-c.z);
-      var sp=c.speed*(c.type==='testemunha'?(facingDot(c.x,c.z)>.3?0:1.6):1);
+      var sp=c.speed*diff().speed*(c.type==='testemunha'?(facingDot(c.x,c.z)>.3?0:1.6):1);
       if(d>1.35)collideMove(c,c.x+Math.sin(ang2)*sp*dt,c.z+Math.cos(ang2)*sp*dt,.45);
       c.mesh.rotation.y=Math.atan2(player.x-c.x,player.z-c.z);
     }
@@ -1711,9 +1964,11 @@ function updateCreatures(dt,t){
     collideMove(player,player.x+pdx/pd*1.1,player.z+pdz/pd*1.1,.42);
   }
  });
- // batimento cardíaco conforme perigo
+ // batimento e respiração conforme perigo / mente
  heartT-=dt;
  if(danger>.12&&heartT<=0){heartT=clamp(1.15-danger*.65,.42,1.15);sfx('heart')}
+ breathT-=dt;
+ if((danger>.3||S.san<38)&&breathT<=0){breathT=clamp(2.6-danger*1.4,1.1,2.6);sfx('breath')}
  return danger;
 }
 function updatePlayer(dt){
@@ -1746,13 +2001,24 @@ function updatePlayer(dt){
    S.battery=clamp(S.battery-dt*1.15,0,100);
    if(S.battery<=0){S.lightOn=false;toast('A lanterna morre. A escuridão, não.');sfx('locked')}
  }else if(S.hasLight){
-   S.san=clamp(S.san-dt*.55,0,100); // escuridão corrói
+   S.san=clamp(S.san-dt*.55*diff().san,0,100); // escuridão corrói
  }
  // infecção progride
  infT+=dt;
- if(infT>4){infT=0;S.inf=clamp(S.inf+.22+S.stage*.03,0,100);
+ if(infT>4){infT=0;S.inf=clamp(S.inf+(.22+S.stage*.03)*diff().inf,0,100);
    if(S.inf>=100&&!S.ended)die('infecção');
    if(S.inf>70&&Math.random()<.3)subtitle('[suas veias desenham um mapa que você reconhece]',3200);
+ }
+ if(S.san<=0&&!S.flags.fainting){
+   S.flags.fainting=true;S.hp-=12*diff().dmg;S.san=42;
+   $('fadeBlack').style.opacity=1;sfx('sting');duckDrone(3500);
+   setTimeout(function(){
+     if(S.hp<=0){die('mente');return}
+     if(S.checkpoint){player.x=S.checkpoint.px;player.z=S.checkpoint.pz;player.yaw=S.checkpoint.yaw}
+     $('fadeBlack').style.opacity=0;S.flags.fainting=false;
+     toast('Você desmaiou. Acordou onde a instalação quis. O corpo cobrou o preço.');
+     subtitle('[você não lembra de ter andado até aqui]',4200);updateHUD();
+   },1600);
  }
  // sanidade baixa: alucinações
  whisperT-=dt;
@@ -1766,12 +2032,45 @@ function updatePlayer(dt){
  }
  // eventos psicológicos por zona
  eventT-=dt;
- if(eventT<=0){eventT=26+Math.random()*22;psychEvent()}
+ if(eventT<=0){eventT=Math.max(11,24+Math.random()*20-(100-S.san)*.09-S.inf*.05);psychEvent()}
  shootCd=Math.max(0,shootCd-dt);
 }
 var psychDone={};
 function psychEvent(){
  var cell=worldToCell(player.x,player.z);var zi=zoneAt(cell.x,cell.z);
+ var roll=Math.random();
+ // eventos dinâmicos justos: avisam, assustam, não punem com dano
+ if(roll<.16){ // voz chamando, direcional
+   var pan=Math.random()<.5?-0.85:0.85;
+   sfx('whisper',pan,9);duckDrone(2600);
+   subtitle('[uma voz familiar chama o seu nome — '+(pan<0?'à esquerda':'à direita')+', de dentro da parede]',4200);
+   S.san=clamp(S.san-2*diff().san,0,100);return;
+ }
+ if(roll<.30){ // silêncio absoluto
+   duckDrone(5200);
+   subtitle('[silêncio absoluto. nem os canos. nem você.]',4200);return;
+ }
+ if(roll<.44){ // ambiente muda ao não olhar
+   var L=lightsFlicker[Math.floor(Math.random()*lightsFlicker.length)];
+   if(L){var old=L.light.color.getHex();L.light.color.setHex(0xc81e2e);
+     delayGame(function(){L.light.color.setHex(old)},7000);}
+   sfx('bone',(Math.random()*2-1),8);
+   subtitle('[quando você olhou de volta, algo estava diferente]',4000);
+   if(S.san<50)hallucinate('ELA MEXE NAS COISAS');return;
+ }
+ if(roll<.56){ // cadáver com atividade
+   sfx('heart',panFor(player.x+4,player.z+2),6);
+   subtitle('[um corpo coberto respira uma vez. só uma. como um aviso]',4200);
+   S.san=clamp(S.san-2.5*diff().san,0,100);return;
+ }
+ if(roll<.68){ // passos atrás
+   for(var i=0;i<3;i++)(function(i){setTimeout(function(){sfx('step',i%2?.5:-.5,4-i)},i*420)})(i);
+   subtitle('[passos atrás de você — que param quando você para]',3800);return;
+ }
+ if(roll<.78&&S.inf>45){ // o corpo muda
+   sfx('breath');hallucinate('SEUS DEDOS ESTÃO MAIS LONGOS');
+   subtitle('[você conta os dedos. duas vezes. os números não batem]',4200);return;
+ }
  if(zi===1&&!psychDone.lina&&S.flags.linaDone){psychDone.lina=true;
    subtitle('[de dentro das paredes, a voz de Lina: “me tira daqui”]',4200);sfx('whisper');S.san=clamp(S.san-4,0,100);}
  else if(zi===2&&!psychDone.term){psychDone.term=true;
@@ -1803,13 +2102,14 @@ function doInteract(){
  var it=nearestInteract();if(!it)return;
  if(it.pickup){
    var p=it.pickup;p.taken=true;p.mesh.visible=false;sfx('pickup');
-   if(p.kind==='municao'){S.ammo+=p.amount;toast('+'+p.amount+' pregos cirúrgicos.')}
-   else{S.inv[p.kind]+=p.amount;toast(p.label+' guardado no inventário. (I para usar)')}
-   updateHUD();return;
+   var amt=Math.max(1,Math.round(p.amount*diff().res));
+   if(p.kind==='municao'){S.ammo+=amt;toast('+'+amt+' pregos cirúrgicos.')}
+   else{S.inv[p.kind]+=amt;toast(p.label+' guardado no inventário. (I para usar)')}
+   updateHUD();saveCheckpoint();return;
  }
  it.fn();
  if(it.once){it.done=true;if(it.marker)it.marker.visible=false}
- updateHUD();
+ updateHUD();saveCheckpoint();
 }
 function toggleLight(){
  if(!S.hasLight){toast('Você não tem lanterna. Ainda.');return}
@@ -1820,13 +2120,14 @@ function toggleLight(){
 /* ============ INPUT ============ */
 var touchSprint=false;
 addEventListener('keydown',function(e){
+ if(remapTarget){settings.bindings[remapTarget]=e.code;remapTarget=null;saveSettings();settingsModal(paused);e.preventDefault();return}
  keys[e.code]=true;
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].indexOf(e.code)>=0)e.preventDefault();
  if(!playing)return;
- if(e.code==='KeyE'||e.code==='Enter')doInteract();
- if(e.code==='KeyF')toggleLight();
- if(e.code==='KeyC'||e.code==='ControlLeft'){player.crouch=!player.crouch;toast(player.crouch?'Agachado. Silencioso.':'De pé.')}
- if(e.code==='KeyI'||e.code==='Tab'){e.preventDefault();if(modalOpen)closeModal();else inventoryModal()}
+ if(e.code===settings.bindings.interact||e.code==='Enter')doInteract();
+ if(e.code===settings.bindings.light)toggleLight();
+ if(e.code===settings.bindings.crouch||e.code==='ControlLeft'){player.crouch=!player.crouch;toast(player.crouch?'Agachado. Silencioso.':'De pé.')}
+ if(e.code===settings.bindings.inventory||e.code==='Tab'){e.preventDefault();if(modalOpen)resumeGame();else inventoryModal()}
  if(e.code==='KeyM')toggleMute();
  if(e.code==='Escape'||e.code==='KeyP'){if(modalOpen&&paused)resumeGame();else if(!modalOpen)pauseModal()}
  if(e.code==='Space')shoot();
@@ -1906,7 +2207,10 @@ function bindCanvasInput(){
 }
 /* ============ INÍCIO / RESET ============ */
 function resetWorld(){
- S=freshState();psychDone={};
+ var keepCheckpoint=S?S.checkpoint:null;
+ S=freshState();S.checkpoint=keepCheckpoint;psychDone={};
+ if(settings.diff==='testemunha'){S.inv.medkit=2;S.inv.sedativo=1;S.inv.bateria=2}
+ if(settings.diff==='carne'){S.inv.medkit=0;S.inv.bateria=0;S.inf=12}
  player.x=cellToWorld(4,4).x;player.z=cellToWorld(4,4).z;
  player.yaw=2.0;player.pitch=-.04;player.crouch=false;player.stamina=100;
  doors.forEach(function(d){d.open=false;d.grp.position.y=0;d.stripe.material=MATS.screenRed});
@@ -1916,6 +2220,8 @@ function resetWorld(){
    c.active=false;c.dead=false;c.hp=c.maxHp;c.mesh.visible=false;c.mesh.rotation.x=0;c.mesh.position.y=0;
    c.x=c.home.x;c.z=c.home.z;c.mesh.position.x=c.x;c.mesh.position.z=c.z;c.state='idle';c.seen=false;
  });
+ coreMeshes.forEach(function(cm){cm.core.visible=true;cm.glow.visible=true});
+ if(window.__linaMesh)window.__linaMesh.visible=true;
  var boca=creatureByType('boca');if(boca){boca.active=true;boca.mesh.visible=true}
  $('objectiveText').textContent=OBJECTIVES[0];
  updateHUD();
@@ -1931,17 +2237,47 @@ function startPlaying(fresh){
  }
  updateHUD();
 }
-function newGame(){
- initAudio();resetWorld();startPlaying(true);sfx('sting');
+function newGame(ngPlus){
+ initAudio();resetWorld();
+ if(ngPlus){
+   S.ngPlus=(meta.ngPlus||1);S.inf=18;S.ammo=12;S.inv.medkit+=2;S.inv.sedativo+=1;S.inv.soro+=1;
+   toast('Novo Jogo+: você desperta mais infectado, mais bem equipado — e lembrado.');
+ }
+ startPlaying(true);sfx('sting');
 }
+function confirmNewGame(){
+ initAudio();
+ if(S.checkpoint&&!S.ended){
+   showModal('<div class="meta">DESPERTAR DE NOVO</div><h2>Apagar o salvamento?</h2><div class="body">Existe um progresso salvo neste aparelho ('+(OBJECTIVES[S.checkpoint.stage]||'')+'). Começar do zero apaga esse salvamento automático. O Código de Progresso, se você guardou um, continua válido.</div>'+
+   '<button class="choiceBtn" onclick="closeModal();newGame(false)">Começar do zero</button>'+
+   '<button class="choiceBtn" onclick="closeModal();continueGame()">Continuar de onde parei</button>'+
+   '<button class="choiceBtn" onclick="closeModal()">Voltar</button>');
+ }else newGame(false);
+}
+window.continueGame=function(){initAudio();if(restoreCheckpoint())startPlaying(false);else toast('Nenhum salvamento válido neste aparelho.')};
 /* ============ LOOP ============ */
-var titleAngle=0,hudT=0;
+var titleAngle=0,hudT=0,animT=0,fpsFrames=0,fpsTime=0,qualityStep=0,qualityToastDone=false;
 function animate(){
  requestAnimationFrame(animate);
  try{
   var dt=Math.min(clock.getDelta(),.05);
   if((titleMode||paused||modalOpen||!playing)&&document.querySelector('.screen.on,.modal.on'))return;
-  var t=clock.elapsedTime;
+  animT+=dt;var t=animT;
+  // qualidade adaptativa: mede FPS real e ajusta resolução/sombras
+  if(playing&&settings.quality==='auto'){
+    fpsFrames++;fpsTime+=dt;
+    if(fpsTime>=3){
+      var fps=fpsFrames/fpsTime;fpsFrames=0;fpsTime=0;
+      var ratios=[1.5,1.25,1,.85];
+      if(fps<38&&qualityStep<3){qualityStep++;
+        renderer.setPixelRatio(Math.min(devicePixelRatio||1,ratios[qualityStep]));
+        if(qualityStep>=2)flash.castShadow=false;
+        if(!qualityToastDone){qualityToastDone=true;toast('Qualidade ajustada automaticamente para manter a fluidez.')}
+      }else if(fps>57&&qualityStep>0){qualityStep--;
+        renderer.setPixelRatio(Math.min(devicePixelRatio||1,ratios[qualityStep]));
+        if(qualityStep<2)flash.castShadow=true;}
+    }
+  }
   // animações ambientes
   animated.forEach(function(a){
     if(a.kind==='pulse'){var s=a.base*(1+Math.sin(t*2.6+a.ph)*.09);a.obj.scale.set(s,s,s)}
@@ -1952,6 +2288,7 @@ function animate(){
     else if(a.kind==='blink'){a.obj.scale.y=(Math.sin(t*.7+a.ph)>.96)?.12:1}
     else if(a.kind==='screen'){if(a.obj.material.emissiveIntensity!==undefined)a.obj.material.emissiveIntensity=settings.reduceFlash?1.0:(Math.random()<.06?.25:1.05)}
     else if(a.kind==='dust'){a.obj.rotation.y=t*.004;a.obj.position.y=Math.sin(t*.12)*.15}
+    else if(a.kind==='wallPulse'){var wp=1+Math.sin(t*1.15+a.ph)*.014;a.obj.scale.set(wp,1,2-wp)}
   });
   // luzes piscantes
   lightsFlicker.forEach(function(L){
@@ -1959,6 +2296,7 @@ function animate(){
       (Math.sin(t*23+L.seed)>.93?.15:.82+.18*Math.sin(t*7+L.seed));
     L.light.intensity=L.base*Math.max(.08,f);
     if(L.fix.material.emissiveIntensity!==undefined)L.fix.material.emissiveIntensity=1.6*Math.max(.1,f);
+    if(L.cone)L.cone.material.opacity=.045*Math.max(.08,f);
   });
   // portas animando
   doors.forEach(function(d){
@@ -1993,13 +2331,13 @@ function animate(){
     // câmera do jogador
     var eyeH=player.crouch?1.08:1.62;
     var bobY=player.moving?Math.abs(Math.sin(player.bob))*.055:Math.sin(t*1.3)*.012;
-    var shake=(S.san<35&&playing)?Math.sin(t*31)*.006*(35-S.san)/35:0;
+    var shake=(S.san<35&&playing&&!settings.reduceShake)?Math.sin(t*31)*.006*(35-S.san)/35:0;
     camera.position.set(player.x+shake,eyeH+bobY,player.z);
     camera.rotation.order='YXZ';
     camera.rotation.y=player.yaw+Math.PI;
     camera.rotation.x=player.pitch;
-    camera.rotation.z=shake*2+(S.inf>75?Math.sin(t*.8)*.01:0);
-    var targetFov=72+(player.sprint&&player.moving?6:0)+(S.san<40?Math.sin(t*1.7)*3.5:0);
+    camera.rotation.z=shake*2+((S.inf>75&&!settings.reduceShake)?Math.sin(t*.8)*.01:0);
+    var targetFov=72+(player.sprint&&player.moving?6:0)+((S.san<40&&!settings.reduceShake)?Math.sin(t*1.7)*3.5:0);
     if(Math.abs(camera.fov-targetFov)>.1){camera.fov+=(targetFov-camera.fov)*dt*4;camera.updateProjectionMatrix()}
     // lanterna
     var flick=S.battery<18?(Math.random()<.25?.35:1):1;
@@ -2009,6 +2347,14 @@ function animate(){
       player.x+Math.sin(player.yaw)*Math.cos(player.pitch)*10,
       eyeH+Math.sin(player.pitch)*10,
       player.z+Math.cos(player.yaw)*Math.cos(player.pitch)*10);
+    if(window.__flashCone){
+      var fc=window.__flashCone;fc.visible=flash.intensity>0;
+      if(fc.visible){
+        var dir=new THREE.Vector3(Math.sin(player.yaw)*Math.cos(player.pitch),Math.sin(player.pitch),Math.cos(player.yaw)*Math.cos(player.pitch));
+        fc.position.copy(camera.position).addScaledVector(dir,3.25);
+        fc.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),dir);
+      }
+    }
   }
   renderer.render(scene,camera);
  }catch(err){
@@ -2017,8 +2363,13 @@ function animate(){
 }
 /* ============ LIGAÇÕES DE UI ============ */
 function bindUI(){
- $('btnStart').onclick=newGame;
- $('btnContinue').onclick=function(){initAudio();if(restoreCheckpoint())startPlaying(false)};
+ $('btnStart').onclick=confirmNewGame;
+ $('btnContinue').onclick=function(){continueGame()};
+ document.querySelectorAll('.diffBtn').forEach(function(b){
+   b.onclick=function(){initAudio();settings.diff=b.getAttribute('data-diff');saveSettings();refreshSaveUI();
+     toast('Dificuldade: '+DIFFS[settings.diff].label+'. '+DIFFS[settings.diff].desc);sfx('ui')};
+ });
+ $('btnGallery').onclick=function(){initAudio();renderGallery();showScreen('galleryScreen')};
  $('btnCodex').onclick=function(){initAudio();renderCodex();showScreen('codexScreen')};
  $('btnHow').onclick=function(){renderHow();showScreen('howScreen')};
  $('btnSettings').onclick=function(){initAudio();settingsModal(false)};
@@ -2027,14 +2378,15 @@ function bindUI(){
  $('btnInv').onclick=function(){if(playing)inventoryModal()};
  $('btnDocs').onclick=function(){if(playing){paused=true;renderDocs();showScreen('docsScreen')}};
  $('btnMute').onclick=function(){initAudio();toggleMute()};
- $('btnAgain').onclick=newGame;
+ $('btnAgain').onclick=function(){newGame(false)};
+ $('btnNgPlus').onclick=function(){newGame(true)};
  $('btnRespawn').onclick=function(){initAudio();if(restoreCheckpoint())startPlaying(false);else newGame()};
- $('btnDeathTitle').onclick=function(){showScreen('titleScreen');titleMode=true};
- $('btnEndTitle').onclick=function(){showScreen('titleScreen');titleMode=true};
+ $('btnDeathTitle').onclick=function(){showScreen('titleScreen');titleMode=true;refreshSaveUI()};
+ $('btnEndTitle').onclick=function(){showScreen('titleScreen');titleMode=true;refreshSaveUI()};
  $('btnEndCodex').onclick=function(){renderCodex();showScreen('codexScreen')};
  document.querySelectorAll('[data-close]').forEach(function(b){
    b.onclick=function(){
-     if(playing){paused=false;showScreen(null);$('hud').classList.add('on')}
+     if(playing){paused=false;initAudio();showScreen(null);$('hud').classList.add('on')}
      else if(S.ended)showScreen('endingScreen');
      else showScreen('titleScreen');
    };
@@ -2052,10 +2404,15 @@ bindCanvasInput();
 bindUI();
 resetWorld();
 titleMode=true;
-$('btnCodex').textContent='ARQUIVO DAS CRIATURAS · '+CREATURES.length;
-document.querySelector('#codexScreen h2').innerHTML='As treze <em>formas</em>';
+(function(){
+ var saved=sanitizeCheckpoint(lsGet(SAVE_KEY));
+ if(saved){S.checkpoint=saved;settings.diff=saved.difficulty||settings.diff}
+ else if(lsGet(SAVE_KEY)){lsDel(SAVE_KEY)} // save corrompido/versão incompatível: descarta sem travar
+ refreshSaveUI();
+})();
 setTimeout(function(){$('fadeBlack').style.opacity=0},350);
 animate();
 </script>
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http")){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 </body>
 </html>
